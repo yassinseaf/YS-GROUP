@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   const defaultTitle = isProducts ? "المنتجات | YS GROUP" : "YS GROUP | خزن وماكينات عدّ النقود";
   const title = settings.shareTitle || settings.pageTitle || defaultTitle;
   const description = settings.shareDescription || settings.metaDescription || "اكتشف منتجات YS GROUP من الخزن وماكينات عدّ النقود، وتواصل معنا للاستفسار.";
-  const imageUrl = new URL(absoluteUrl(settings.shareImageUrl, origin, "/logo/share-card.png"));
+  const imageUrl = new URL(absoluteUrl(settings.shareImageUrl, origin, "/logo/share-card2.png"));
   const favicon = absoluteUrl(settings.faviconUrl, origin, "/logo/default-favicon.png");
   const shareVersion = String((req.query && req.query.share) || settings.shareVersion || "1").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
   imageUrl.searchParams.set("v", shareVersion);
