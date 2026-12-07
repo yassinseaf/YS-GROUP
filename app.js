@@ -295,9 +295,9 @@
       const addButton = document.createElement("button");
       addButton.className = "add-button";
       addButton.type = "button";
-      addButton.dataset.addProduct = product.id;
-      addButton.setAttribute("aria-pressed", "false");
-      addButton.textContent = "أضف للاستفسار";
+      addButton.dataset.buyProduct = product.id;
+      addButton.setAttribute("aria-label", `عرض تفاصيل وشراء ${product.name}`);
+      addButton.textContent = "شراء";
       footer.append(price, addButton);
       content.append(meta, title, description, footer);
       card.append(art, content);
@@ -521,7 +521,7 @@
       }
       if (addButton) {
         addButton.setAttribute("aria-pressed", String(isSelected));
-        addButton.textContent = isSelected ? "تمت الإضافة ✓" : "أضف للاستفسار";
+        addButton.textContent = "شراء";
       }
     });
   }
@@ -666,23 +666,28 @@
     viewButtons.forEach((viewButton) => viewButton.setAttribute("aria-pressed", String(viewButton === button)));
   }));
 
-  productGrid.addEventListener("click", (event) => {
-    const favoriteButton = event.target.closest("[data-favorite]");
-    const addButton = event.target.closest("[data-add-product]");
-    if (favoriteButton) {
-      toggleFavorite(`product:${favoriteButton.dataset.favorite}`);
-      return;
-    }
-    if (addButton) {
-      const key = `product:${addButton.dataset.addProduct}`;
-      if (inquiryItems.has(key)) inquiryItems.delete(key);
-      else inquiryItems.add(key);
-      saveSet("ys-group-inquiry", inquiryItems);
-      updateCardButtons();
-      updateInquiryPanel();
-      showToast(inquiryItems.has(key) ? `أُضيف ${productName(key)} إلى الاستفسار.` : `أُزيل ${productName(key)} من الاستفسار.`);
-    }
-  });
+  const detailOverlay=document.querySelector("[data-product-detail]"),detailContent=document.querySelector("[data-detail-content]");
+  function closeProductDetails(){if(!detailOverlay||detailOverlay.hidden)return;detailOverlay.classList.remove("is-open");document.body.classList.remove("product-detail-open");detailOverlay.setAttribute("aria-hidden","true");window.setTimeout(()=>{detailOverlay.hidden=true;},220);}
+  function openProductDetails(productId){
+    const product=productsById.get(productId);if(!product||!detailOverlay||!detailContent)return;
+    const category=(siteData.categories||[]).find(item=>item.id===product.categoryId),images=Array.isArray(product.imageUrls)?product.imageUrls:[];
+    detailContent.replaceChildren();const layout=document.createElement("div");layout.className="product-detail-layout";
+    const gallery=document.createElement("div");gallery.className="product-detail-gallery";const hero=document.createElement("div");hero.className="product-detail-hero-image";
+    if(images.length){const img=document.createElement("img");img.src=images[0];img.alt=product.name;img.decoding="async";hero.append(img);}else{const placeholder=document.createElement("span");placeholder.textContent=product.name.trim().charAt(0)||"YS";hero.append(placeholder);}gallery.append(hero);
+    if(images.length>1){const thumbs=document.createElement("div");thumbs.className="product-detail-thumbnails";images.forEach((url,index)=>{const button=document.createElement("button");button.type="button";button.className=`product-detail-thumb${index===0?" is-active":""}`;button.setAttribute("aria-label",`عرض الصورة ${index+1}`);const img=document.createElement("img");img.src=url;img.alt="";img.loading="lazy";button.append(img);button.addEventListener("click",()=>{const main=hero.querySelector("img");if(main)main.src=url;thumbs.querySelectorAll("button").forEach(x=>x.classList.remove("is-active"));button.classList.add("is-active");});thumbs.append(button);});gallery.append(thumbs);}
+    const info=document.createElement("div");info.className="product-detail-info";const eyebrow=document.createElement("p");eyebrow.className="product-detail-eyebrow";eyebrow.textContent=category?category.name:"منتجات YS GROUP";
+    const title=document.createElement("h2");title.id="product-detail-title";title.textContent=product.name;const price=document.createElement("p");price.className="product-detail-price";price.textContent=product.price||"السعر عند التواصل";
+    const dh=document.createElement("h3");dh.textContent="نبذة عن المنتج";const desc=document.createElement("p");desc.className="product-detail-description";desc.textContent=product.description||"لا يوجد وصف إضافي لهذا المنتج.";info.append(eyebrow,title,price,dh,desc);
+    const facts=document.createElement("div");facts.className="product-detail-facts";const addFact=(label,value)=>{if(!value)return;const fact=document.createElement("div");fact.className="product-detail-fact";const strong=document.createElement("strong");strong.textContent=label;const span=document.createElement("span");span.textContent=value;fact.append(strong,span);facts.append(fact);};addFact("الموديل / رقم المنتج",product.model||"");addFact("التصنيف",category?category.name:"");if(facts.childElementCount)info.append(facts);
+    if(product.specifications){const h=document.createElement("h3");h.textContent="المواصفات والتفاصيل";const p=document.createElement("p");p.className="product-detail-specs";p.textContent=product.specifications;info.append(h,p);}
+    const actions=document.createElement("div");actions.className="product-detail-actions";const buy=document.createElement("a");buy.className="product-detail-buy";buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="إرسال طلب الشراء عبر واتساب";
+    const settings=siteData.settings||{},whatsapp=String(settings.orderWhatsapp||settings.phone||"").replace(/\D/g,"");
+    if(/^\d{8,15}$/.test(whatsapp)){const message=["مرحبًا، أرغب في إرسال طلب شراء من موقع YS GROUP.","",`اسم المنتج: ${product.name}`,`التصنيف: ${category?category.name:"غير محدد"}`,`الموديل: ${product.model||"غير محدد"}`,`السعر المعروض: ${product.price||"يرجى تأكيد السعر"}`,"","الوصف:",product.description||"غير متوفر","","المواصفات والتفاصيل:",product.specifications||"لم تُضف مواصفات إضافية","",`رابط المنتج: ${window.location.origin}${window.location.pathname}#product-${encodeURIComponent(product.id)}`].join("\n");buy.href=`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;}
+    else{buy.href="#";buy.setAttribute("aria-disabled","true");buy.addEventListener("click",e=>{e.preventDefault();showToast("رقم واتساب طلبات الشراء غير مضبوط في لوحة الإدارة.");});}
+    actions.append(buy);info.append(actions);layout.append(gallery,info);detailContent.append(layout);detailOverlay.hidden=false;detailOverlay.setAttribute("aria-hidden","false");document.body.classList.add("product-detail-open");requestAnimationFrame(()=>detailOverlay.classList.add("is-open"));detailOverlay.querySelector("[data-detail-close]").focus();
+  }
+  productGrid.addEventListener("click",event=>{const favorite=event.target.closest("[data-favorite]"),buy=event.target.closest("[data-buy-product]");if(favorite){toggleFavorite(`product:${favorite.dataset.favorite}`);return;}if(buy)openProductDetails(buy.dataset.buyProduct);});
+  if(detailOverlay){detailOverlay.querySelector("[data-detail-close]").addEventListener("click",closeProductDetails);detailOverlay.addEventListener("click",event=>{if(event.target===detailOverlay)closeProductDetails();});document.addEventListener("keydown",event=>{if(event.key==="Escape")closeProductDetails();});}
 
   if (inquiryList) inquiryList.addEventListener("click", (event) => {
     const remove = event.target.closest("[data-remove-inquiry-product]");
@@ -709,53 +714,6 @@
     configurePriceFilter();
     renderProducts();
   });
-
-  const inquiryForm = document.querySelector("[data-inquiry-form]");
-  if (inquiryForm) {
-    const sendButton = inquiryForm.querySelector("[data-send-inquiry]");
-    const status = inquiryForm.querySelector("[data-inquiry-submit-status]");
-    if (!window.YSGroupCloud) {
-      status.textContent = "تعذّر الاتصال بخدمة الإرسال. حاول لاحقًا أو تواصل معنا عبر واتساب.";
-      sendButton.disabled = true;
-    }
-
-    inquiryForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!window.YSGroupCloud || inquiryItems.size === 0) return;
-
-      const formData = new FormData(inquiryForm);
-      status.textContent = "";
-      sendButton.disabled = true;
-      try {
-        await window.YSGroupCloud.createInquiry({
-          name: String(formData.get("name") || ""),
-          phone: String(formData.get("phone") || ""),
-          message: String(formData.get("message") || ""),
-          products: Array.from(inquiryItems, productName).join(", "),
-          consent: formData.get("consent") === "on"
-        });
-        inquiryItems.clear();
-        saveSet("ys-group-inquiry", inquiryItems);
-        inquiryForm.reset();
-        if (copyFallback) {
-          copyFallback.hidden = true;
-          copyFallback.value = "";
-        }
-        status.textContent = "تم إرسال استفسارك بنجاح. ستتواصل معك الشركة.";
-        showToast("وصل استفسارك إلى YS GROUP.");
-      } catch (error) {
-        console.error("Could not submit the customer inquiry.", error);
-        status.textContent = error.code === "permission-denied"
-          ? "تعذّر الإرسال بسبب إعدادات قاعدة البيانات. تواصل معنا عبر واتساب."
-          : error.code === "unavailable" || error.code === "network-request-failed"
-            ? "تعذّر الاتصال الآن. تحقق من الإنترنت وحاول مجددًا."
-            : error.message || "تعذّر إرسال الاستفسار. حاول مجددًا.";
-      } finally {
-        sendButton.disabled = inquiryItems.size === 0 || !window.YSGroupCloud;
-        updateInquiryPanel();
-      }
-    });
-  }
 
   const initialFilter = categoryFilters.find((button) => button.dataset.filter === activeCategory);
   if (!initialFilter) activeCategory = "all";
