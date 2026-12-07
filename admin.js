@@ -596,7 +596,7 @@
 
     document.querySelectorAll("[data-copy-share-link]").forEach((button) => {
       button.addEventListener("click", () => {
-        const version = String(state.settings.shareVersion || settingsForm.elements.shareVersion.value || Date.now());
+        const version = String(settingsForm.elements.shareVersion.value || state.settings.shareVersion || Date.now());
         const page = button.dataset.copyShareLink === "products" ? "/products.html" : "/";
         const link = `${window.location.origin}${page}?share=${encodeURIComponent(version)}`;
         window.prompt("انسخ رابط المشاركة الجديد والصقه في واتساب:", link);
