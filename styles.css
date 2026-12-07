@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap");
-
 :root {
   color-scheme: light;
   --ink: #082532;
@@ -1683,3 +1681,31 @@ html[data-theme="dark"] .inquiry-form-grid input, html[data-theme="dark"] .inqui
 .ys-loader-brand{direction:ltr;font-family:Manrope,Arial,sans-serif;font-size:19px;font-weight:800;letter-spacing:.42em;padding-left:.42em;color:#fff}
 .ys-loader-caption{direction:ltr;font-family:Manrope,Arial,sans-serif;font-size:9px;letter-spacing:.3em;color:#c9b77d}
 @media(prefers-reduced-motion:reduce){#ys-loader-line{animation:none;stroke-dashoffset:0}#ys-loader{transition:none}}
+
+
+/* Performance tuning: keep theme changes responsive and avoid expensive full-screen blur. */
+html, body { -webkit-text-size-adjust: 100%; }
+body { transition: background-color .16s ease, color .16s ease; }
+.site-header, .hero, .catalog-hero, .section, .catalog-section, .about-section, .site-footer,
+.category-card, .product-card, .catalog-tools, .filter-panel, .filter-button, .theme-toggle,
+.nav-link, .button, .icon-button, .add-button {
+  transition-duration: .16s !important;
+}
+html[data-theme="dark"] body::before {
+  filter: none !important;
+  transform: none !important;
+  background-size: min(100vw, 520px) auto !important;
+  opacity: .16 !important;
+}
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .category-card,
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .catalog-tools,
+html[data-theme="dark"] .filter-panel,
+html[data-theme="dark"] .inquiry-panel {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (hover: none) {
+  .category-card:hover, .product-card:hover, .button:hover { transform: none; box-shadow: none; }
+}
