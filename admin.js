@@ -256,6 +256,7 @@
     ["siteName", "pageTitle", "metaDescription", "shareTitle", "shareDescription", "logoUrl", "faviconUrl", "shareImageUrl", "loaderBackground"].forEach((key) => {
       if (settingsForm.elements[key]) settingsForm.elements[key].value = state.settings[key] || (key === "loaderBackground" ? "#071f2b" : "");
     });
+    settingsForm.elements.shareVersion.value = state.settings.shareVersion || "";
     ["whatsapp", "facebook", "tiktok", "instagram"].forEach((network) => {
       settingsForm.elements[network].value = (state.settings.social || {})[network] || "";
     });
@@ -822,6 +823,7 @@
           logoUrl: normalizeSocialUrl(settingsForm.elements.logoUrl.value),
           faviconUrl: normalizeSocialUrl(settingsForm.elements.faviconUrl.value),
           shareImageUrl: settingsForm.elements.shareImageUrl.value.trim() || "/logo/share-card.png",
+          shareVersion: String(Date.now()),
           loaderBackground: settingsForm.elements.loaderBackground.value,
           social: {
             whatsapp: normalizeSocialUrl(settingsForm.elements.whatsapp.value),
@@ -861,6 +863,23 @@
         } finally {
           input.disabled = false;
           input.value = "";
+        }
+      });
+    });
+    document.querySelectorAll("[data-copy-share-link]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const version = settingsForm.elements.shareVersion.value || state.settings.shareVersion;
+        if (!version) {
+          showFeedback("احفظ إعدادات المشاركة أولًا لإنشاء رابط محدث.", true);
+          return;
+        }
+        const page = button.dataset.copyShareLink === "products" ? "/products.html" : "/";
+        const link = `${window.location.origin}${page}?share=${encodeURIComponent(version)}`;
+        try {
+          await navigator.clipboard.writeText(link);
+          showFeedback("تم نسخ رابط المشاركة الجديد. استخدمه عند الإرسال على واتساب.", false);
+        } catch (_) {
+          window.prompt("انسخ رابط المشاركة الجديد:", link);
         }
       });
     });
