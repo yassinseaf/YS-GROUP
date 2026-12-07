@@ -26,6 +26,7 @@
       },
       settings: {
         phone: "201158112047",
+        orderWhatsapp: "201158112047",
         siteName: "YS GROUP",
         pageTitle: "YS GROUP | خزن وماكينات عدّ النقود",
         metaDescription: "YS GROUP — خزن وماكينات عدّ النقود. تعرف على مجالاتنا واستكشف المنتجات.",
