@@ -109,6 +109,15 @@ function sortByOrder(items) {
   return items.sort((left, right) => left.sortOrder - right.sortOrder || left.name.localeCompare(right.name, "ar"));
 }
 
+function withCoreCategories(items) {
+  const categories = [...items];
+  if (!categories.some((category) => category.id === "safes")) {
+    const safeCategory = defaults.categories.find((category) => category.id === "safes");
+    if (safeCategory) categories.push({ ...safeCategory });
+  }
+  return sortByOrder(categories);
+}
+
 export async function loadPublicSiteData() {
   const activeProducts = query(collection(db, "products"), where("active", "==", true));
   const [contentSnapshot, settingsSnapshot, categoriesSnapshot, productsSnapshot, setupSnapshot] = await Promise.all([
@@ -118,7 +127,7 @@ export async function loadPublicSiteData() {
     getDocs(activeProducts),
     getDoc(doc(db, "system", "setup"))
   ]);
-  const categories = sortByOrder(categoriesSnapshot.docs.map(mapCategory));
+  const categories = withCoreCategories(categoriesSnapshot.docs.map(mapCategory));
 
   return {
     content: contentSnapshot.exists()
@@ -145,7 +154,7 @@ export function watchPublicSiteData(callback) {
   let ready = { content: false, settings: false, categories: false, products: false };
   const publish = () => {
     if (!Object.values(ready).every(Boolean)) return;
-    callback({ content, settings, categories: sortByOrder([...categories]), products: sortByOrder([...products]) });
+    callback({ content, settings, categories: withCoreCategories(categories), products: sortByOrder([...products]) });
   };
   const unsubscribers = [
     onSnapshot(doc(db, "siteContent", "current"), (snapshot) => {
@@ -206,7 +215,7 @@ export async function loadAdminState() {
     return { needsSetup: true, state: null };
   }
 
-  const categories = sortByOrder(categoriesSnapshot.docs.map(mapCategory));
+  const categories = withCoreCategories(categoriesSnapshot.docs.map(mapCategory));
   const products = sortByOrder(productsSnapshot.docs.map(mapProduct));
   const inquiries = inquiriesSnapshot.docs.map(mapInquiry);
   const activity = activitySnapshot.docs.map(mapActivity);
