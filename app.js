@@ -74,6 +74,7 @@
         sortOrder: 0
       });
     }
+    data.categories.sort((left, right) => (left.sortOrder || 0) - (right.sortOrder || 0));
     return data;
   }
 
