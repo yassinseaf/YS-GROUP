@@ -52,7 +52,7 @@
     console.error("The YS GROUP application could not be started.", error);
   }
   if (loader && showLoader) {
-    window.setTimeout(() => loader.classList.add("is-hidden"), 4300);
-    window.setTimeout(() => loader.remove(), 5000);
+    window.setTimeout(() => loader.classList.add("is-hidden"), 1100);
+    window.setTimeout(() => loader.remove(), 1350);
   }
 })();
