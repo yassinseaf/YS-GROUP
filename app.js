@@ -64,16 +64,6 @@
 
   function ensureCoreCategories(data) {
     if (!data || !Array.isArray(data.categories)) return data;
-    if (!data.categories.some((category) => category && category.id === "safes")) {
-      data.categories.push({
-        id: "safes",
-        name: "الخزن",
-        description: "خزن لحفظ مقتنياتك ومستنداتك بأمان.",
-        type: "safe",
-        active: true,
-        sortOrder: 0
-      });
-    }
     data.categories.sort((left, right) => (left.sortOrder || 0) - (right.sortOrder || 0));
     return data;
   }
