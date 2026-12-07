@@ -63,7 +63,7 @@
         <div>
           <p class="eyebrow"><span class="eyebrow-line"></span><span data-site-content="catalogEyebrow">مجموعة YS GROUP</span></p>
           <h1><span data-site-content="catalogTitleMain">منتجاتنا،</span> <span data-site-content="catalogTitleAccent">ببساطة.</span></h1>
-          <p data-site-content="catalogDescription">استكشف الفئات المتوفرة. أضف ما يهمك إلى قائمة الاستفسار، ثم أرسل طلبك مباشرة إلى الشركة.</p>
+          <p data-site-content="catalogDescription">استكشف المنتجات وافتح تفاصيلها، ثم أرسل طلب الشراء مباشرة إلى الشركة عبر واتساب.</p>
         </div>
         <div class="catalog-stat" aria-label="عدد الفئات المتاحة">
           <strong data-catalog-category-count>02</strong>
@@ -100,10 +100,7 @@
             <button class="catalog-action-button" type="button" data-show-favorites aria-pressed="false">
               المفضلة <span data-favorite-count>0</span>
             </button>
-            <a class="catalog-action-button catalog-inquiry-button" href="#inquiry">
-              قائمة الاستفسار <span data-inquiry-count>0</span>
-            </a>
-          </div>
+            </div>
         </div>
 
         <div class="catalog-layout">
@@ -140,45 +137,17 @@
           </section>
         </div>
 
-        <section class="inquiry-panel" id="inquiry" data-inquiry-panel aria-labelledby="inquiry-title">
-          <div class="inquiry-panel-heading">
-            <div>
-              <p class="eyebrow eyebrow-dark">تواصل معنا</p>
-              <h2 id="inquiry-title">أرسل استفسارك إلى YS GROUP</h2>
-              <p class="inquiry-intro">اختر المنتجات التي تهمك من الكتالوج، ثم أكمل بيانات التواصل.</p>
-            </div>
-            <a class="footer-contact-link is-whatsapp" href="https://wa.me/201158112047?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب">
-              <span>تواصل عبر واتساب</span>
-            </a>
-          </div>
-          <p class="inquiry-empty" data-inquiry-empty>لم تختر أي منتجات بعد. استخدم زر «أضف للاستفسار» على المنتج المناسب.</p>
-          <ul class="inquiry-list" data-inquiry-list aria-label="المنتجات المختارة للاستفسار"></ul>
-          <form class="public-inquiry-form" data-inquiry-form>
-            <div class="inquiry-form-grid">
-              <label>الاسم
-                <input name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required>
-              </label>
-              <label>رقم الهاتف مع رمز الدولة
-                <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+201XXXXXXXXX" minlength="8" maxlength="16" required>
-              </label>
-              <label class="inquiry-field-wide">رسالتك
-                <textarea name="message" rows="3" minlength="3" maxlength="1200" placeholder="اكتب سؤالك أو المواصفات التي تبحث عنها..." required></textarea>
-              </label>
-            </div>
-            <label class="inquiry-consent">
-              <input name="consent" type="checkbox" required>
-              <span>أوافق على إرسال بياناتي إلى YS GROUP للرد على هذا الاستفسار.</span>
-            </label>
-            <div class="inquiry-submit-row">
-              <button class="button button-dark" type="submit" data-send-inquiry disabled>إرسال الاستفسار</button>
-              <p class="inquiry-submit-status" data-inquiry-submit-status role="status" aria-live="polite"></p>
-            </div>
-          </form>
-        </section>
+        
       </div>
     </section>
   </main>
 
+  <div class="product-detail-overlay" data-product-detail hidden aria-hidden="true">
+    <section class="product-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="product-detail-title" tabindex="-1">
+      <button class="product-detail-close" type="button" data-detail-close aria-label="إغلاق التفاصيل">×</button>
+      <div class="product-detail-content" data-detail-content></div>
+    </section>
+  </div>
   <div class="toast" data-toast role="status" aria-live="polite">
     <span class="toast-message" data-toast-message></span>
     <span class="toast-progress" data-toast-progress aria-hidden="true"></span>
