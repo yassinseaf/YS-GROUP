@@ -218,6 +218,7 @@
       card.dataset.productId = product.id;
       card.dataset.category = product.categoryId;
       card.dataset.name = product.name;
+      card.dataset.price = product.price || "";
 
       const art = document.createElement("div");
       art.className = `product-art generic-product-art${category.type === "safe" ? " safe-visual" : category.type === "counter" ? " counter-visual" : ""}`;
@@ -370,6 +371,11 @@
   let productsById = new Map((siteData && siteData.products ? siteData.products : []).map((product) => [product.id, product]));
   const searchInput = document.querySelector("[data-search]");
   const sortSelect = document.querySelector("[data-sort]");
+  const priceMinInput = document.querySelector("[data-price-min]");
+  const priceMaxInput = document.querySelector("[data-price-max]");
+  const priceMinLabel = document.querySelector("[data-price-min-label]");
+  const priceMaxLabel = document.querySelector("[data-price-max-label]");
+  const priceHint = document.querySelector("[data-price-hint]");
   const resultCount = document.querySelector("[data-result-count]");
   const emptyState = document.querySelector("[data-empty-state]");
   const inquiryPanel = document.querySelector("[data-inquiry-panel]");
@@ -387,7 +393,50 @@
   let activeCategory = new URLSearchParams(window.location.search).get("category") || "all";
   let favoritesOnly = false;
   let searchTerm = "";
+  let priceBounds = { min: 0, max: 0, available: false };
+  let selectedPriceMin = 0;
+  let selectedPriceMax = 0;
   if (activeCategory !== "all" && !categoryNames.has(activeCategory)) activeCategory = "all";
+
+  function numericPrice(value) {
+    const normalized = String(value || "").replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+    const match = normalized.replace(/,/g, "").match(/\d+(?:\.\d+)?/);
+    return match ? Number(match[0]) : null;
+  }
+
+  function configurePriceFilter() {
+    const values = productCards.map(card => numericPrice(card.dataset.price)).filter(value => value !== null && Number.isFinite(value));
+    priceBounds.available = values.length > 0;
+    priceBounds.min = values.length ? Math.min(...values) : 0;
+    priceBounds.max = values.length ? Math.max(...values) : 0;
+    selectedPriceMin = priceBounds.min;
+    selectedPriceMax = priceBounds.max;
+    if (priceMinInput && priceMaxInput) {
+      [priceMinInput, priceMaxInput].forEach(input => {
+        input.min = String(priceBounds.min);
+        input.max = String(priceBounds.max || priceBounds.min);
+        input.step = String(priceBounds.max - priceBounds.min > 1000 ? 100 : priceBounds.max - priceBounds.min > 100 ? 10 : 1);
+        input.disabled = !priceBounds.available || priceBounds.min === priceBounds.max;
+      });
+      priceMinInput.value = String(priceBounds.min);
+      priceMaxInput.value = String(priceBounds.max);
+    }
+    if (priceHint) priceHint.textContent = !priceBounds.available
+      ? "أضف أسعارًا رقمية للمنتجات لتفعيل التصفية."
+      : priceBounds.min === priceBounds.max
+        ? "تحتاج المنتجات إلى أسعار مختلفة لتحديد نطاق."
+        : "حرّك المؤشرين لتحديد أقل وأعلى سعر.";
+    updatePriceLabels();
+  }
+
+  function formatPrice(value) {
+    return new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(value) + " ج.م";
+  }
+
+  function updatePriceLabels() {
+    if (priceMinLabel) priceMinLabel.textContent = priceBounds.available ? formatPrice(selectedPriceMin) : "غير متاح";
+    if (priceMaxLabel) priceMaxLabel.textContent = priceBounds.available ? formatPrice(selectedPriceMax) : "غير متاح";
+  }
 
   function loadSet(key, allowedItems) {
     let storedValue;
@@ -496,7 +545,11 @@
       const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
       const matchesSearch = card.dataset.name.toLocaleLowerCase("ar").includes(searchTerm);
       const matchesFavorites = !favoritesOnly || favorites.has(key);
-      return matchesCategory && matchesSearch && matchesFavorites;
+      const price = numericPrice(card.dataset.price);
+      const matchesPrice = !priceBounds.available || (
+        price !== null && price >= selectedPriceMin && price <= selectedPriceMax
+      );
+      return matchesCategory && matchesSearch && matchesFavorites && matchesPrice;
     });
     if (sortMode === "name-asc") visibleCards.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, "ar"));
     else if (sortMode === "name-desc") visibleCards.sort((a, b) => b.dataset.name.localeCompare(a.dataset.name, "ar"));
@@ -515,6 +568,8 @@
     categoryFilters.forEach((button) => button.addEventListener("click", () => {
       activeCategory = button.dataset.filter;
       favoritesOnly = false;
+      searchTerm = "";
+      if (searchInput) searchInput.value = "";
       renderProducts();
     }));
   }
@@ -536,6 +591,7 @@
     inquiryItems = new Set(Array.from(inquiryItems).filter((key) => validProductKeys.has(key)));
     bindCategoryFilterButtons();
     if (activeCategory !== "all" && !categoryNames.has(activeCategory)) activeCategory = "all";
+    configurePriceFilter();
     renderProducts();
   });
 
@@ -557,6 +613,20 @@
     renderProducts();
   });
   if (sortSelect) sortSelect.addEventListener("change", renderProducts);
+  if (priceMinInput) priceMinInput.addEventListener("input", () => {
+    selectedPriceMin = Math.min(Number(priceMinInput.value), selectedPriceMax);
+    if (selectedPriceMin > selectedPriceMax) selectedPriceMax = selectedPriceMin;
+    priceMaxInput.value = String(selectedPriceMax);
+    updatePriceLabels();
+    renderProducts();
+  });
+  if (priceMaxInput) priceMaxInput.addEventListener("input", () => {
+    selectedPriceMax = Math.max(Number(priceMaxInput.value), selectedPriceMin);
+    if (selectedPriceMax < selectedPriceMin) selectedPriceMin = selectedPriceMax;
+    priceMinInput.value = String(selectedPriceMin);
+    updatePriceLabels();
+    renderProducts();
+  });
 
   viewButtons.forEach((button) => button.addEventListener("click", () => {
     const isList = button.dataset.view === "list";
@@ -601,6 +671,11 @@
     favoritesOnly = false;
     searchTerm = "";
     if (searchInput) searchInput.value = "";
+    selectedPriceMin = priceBounds.min;
+    selectedPriceMax = priceBounds.max;
+    if (priceMinInput) priceMinInput.value = String(selectedPriceMin);
+    if (priceMaxInput) priceMaxInput.value = String(selectedPriceMax);
+    updatePriceLabels();
     renderProducts();
   });
 
@@ -653,6 +728,7 @@
 
   const initialFilter = categoryFilters.find((button) => button.dataset.filter === activeCategory);
   if (!initialFilter) activeCategory = "all";
+  configurePriceFilter();
   updateFilters();
   renderProducts();
 })();
