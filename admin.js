@@ -252,6 +252,7 @@
 
   function fillSettingsForm() {
     settingsForm.elements.phone.value = state.settings.phone;
+    settingsForm.elements.orderWhatsapp.value = state.settings.orderWhatsapp || state.settings.phone || "";
     ["siteName", "pageTitle", "metaDescription", "shareTitle", "shareDescription", "logoUrl", "faviconUrl", "shareImageUrl", "loaderBackground"].forEach((key) => {
       if (settingsForm.elements[key]) settingsForm.elements[key].value = state.settings[key] || (key === "loaderBackground" ? "#071f2b" : "");
     });
@@ -507,6 +508,8 @@
     productForm.elements.id.value = product ? product.id : "";
     productForm.elements.name.value = product ? product.name : "";
     productForm.elements.description.value = product ? product.description : "";
+    productForm.elements.model.value = product ? product.model || "" : "";
+    productForm.elements.specifications.value = product ? product.specifications || "" : "";
     productForm.elements.price.value = product ? product.price || "" : "";
     productForm.elements.active.checked = product ? product.active : true;
     const categorySelect = productForm.elements.categoryId;
@@ -652,6 +655,8 @@
         id: id || cloud.createDocumentId("categories"),
         name: String(formData.get("name") || "").trim(),
         description: String(formData.get("description") || "").trim(),
+        model: String(formData.get("model") || "").trim(),
+        specifications: String(formData.get("specifications") || "").trim(),
         type: String(formData.get("type") || "generic"),
         active: categoryForm.elements.active.checked,
         sortOrder: existing ? existing.sortOrder : state.categories.length
@@ -803,9 +808,12 @@
       event.preventDefault();
       try {
         const phone = settingsForm.elements.phone.value.replace(/\s+/g, "");
+        const orderWhatsapp = settingsForm.elements.orderWhatsapp.value.replace(/\s+/g, "");
         if (!/^\+?[0-9]{8,15}$/.test(phone)) throw new Error("أدخل رقم هاتف صحيحًا مع رمز الدولة.");
+        if (!/^\+?[0-9]{8,15}$/.test(orderWhatsapp)) throw new Error("أدخل رقم واتساب صحيحًا مع رمز الدولة.");
         const settings = {
           phone,
+          orderWhatsapp: orderWhatsapp.replace(/\D/g, ""),
           siteName: settingsForm.elements.siteName.value.trim(),
           pageTitle: settingsForm.elements.pageTitle.value.trim(),
           metaDescription: settingsForm.elements.metaDescription.value.trim(),
