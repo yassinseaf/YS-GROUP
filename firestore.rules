@@ -1,0 +1,226 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function validSocialLinks(social) {
+      return social is map
+        && social.keys().hasOnly(["whatsapp", "facebook", "tiktok", "instagram"])
+        && social.keys().hasAll(["whatsapp", "facebook", "tiktok", "instagram"])
+        && social.whatsapp is string && social.whatsapp.size() <= 300
+        && (social.whatsapp == "" || social.whatsapp.matches("^https://.*$"))
+        && social.facebook is string && social.facebook.size() <= 300
+        && (social.facebook == "" || social.facebook.matches("^https://.*$"))
+        && social.tiktok is string && social.tiktok.size() <= 300
+        && (social.tiktok == "" || social.tiktok.matches("^https://.*$"))
+        && social.instagram is string && social.instagram.size() <= 300
+        && (social.instagram == "" || social.instagram.matches("^https://.*$"));
+    }
+
+    function validContent(data) {
+      return data.keys().hasOnly(["content", "updatedAt"])
+        && data.keys().hasAll(["content", "updatedAt"])
+        && data.updatedAt is timestamp
+        && data.content is map
+        && data.content.keys().hasOnly([
+          "heroEyebrow", "heroTitleMain", "heroTitleAccent", "heroDescription",
+          "categoriesEyebrow", "categoriesTitleMain", "categoriesTitleAccent", "categoriesDescription",
+          "aboutEyebrow", "aboutTitle", "aboutDescription",
+          "catalogEyebrow", "catalogTitleMain", "catalogTitleAccent", "catalogDescription", "footerNote"
+        ])
+        && data.content.keys().hasAll([
+          "heroEyebrow", "heroTitleMain", "heroTitleAccent", "heroDescription",
+          "categoriesEyebrow", "categoriesTitleMain", "categoriesTitleAccent", "categoriesDescription",
+          "aboutEyebrow", "aboutTitle", "aboutDescription",
+          "catalogEyebrow", "catalogTitleMain", "catalogTitleAccent", "catalogDescription", "footerNote"
+        ])
+        && data.content.heroEyebrow is string && data.content.heroEyebrow.size() <= 80
+        && data.content.heroTitleMain is string && data.content.heroTitleMain.size() <= 90
+        && data.content.heroTitleAccent is string && data.content.heroTitleAccent.size() <= 90
+        && data.content.heroDescription is string && data.content.heroDescription.size() <= 300
+        && data.content.categoriesEyebrow is string && data.content.categoriesEyebrow.size() <= 80
+        && data.content.categoriesTitleMain is string && data.content.categoriesTitleMain.size() <= 90
+        && data.content.categoriesTitleAccent is string && data.content.categoriesTitleAccent.size() <= 90
+        && data.content.categoriesDescription is string && data.content.categoriesDescription.size() <= 220
+        && data.content.aboutEyebrow is string && data.content.aboutEyebrow.size() <= 80
+        && data.content.aboutTitle is string && data.content.aboutTitle.size() <= 100
+        && data.content.aboutDescription is string && data.content.aboutDescription.size() <= 400
+        && data.content.catalogEyebrow is string && data.content.catalogEyebrow.size() <= 80
+        && data.content.catalogTitleMain is string && data.content.catalogTitleMain.size() <= 90
+        && data.content.catalogTitleAccent is string && data.content.catalogTitleAccent.size() <= 90
+        && data.content.catalogDescription is string && data.content.catalogDescription.size() <= 300
+        && data.content.footerNote is string && data.content.footerNote.size() <= 220;
+    }
+
+    function validSettings(data) {
+      return data.keys().hasOnly(["phone", "siteName", "pageTitle", "metaDescription", "shareTitle", "shareDescription", "logoUrl", "faviconUrl", "shareImageUrl", "loaderBackground", "social", "updatedAt"])
+        && data.keys().hasAll(["phone", "siteName", "pageTitle", "metaDescription", "shareTitle", "shareDescription", "logoUrl", "faviconUrl", "shareImageUrl", "loaderBackground", "social", "updatedAt"])
+        && data.phone is string && data.phone.matches("^\\+?[0-9]{8,15}$")
+        && data.siteName is string && data.siteName.size() >= 1 && data.siteName.size() <= 70
+        && data.pageTitle is string && data.pageTitle.size() >= 1 && data.pageTitle.size() <= 100
+        && data.metaDescription is string && data.metaDescription.size() >= 1 && data.metaDescription.size() <= 220
+        && data.shareTitle is string && data.shareTitle.size() >= 1 && data.shareTitle.size() <= 100
+        && data.shareDescription is string && data.shareDescription.size() >= 1 && data.shareDescription.size() <= 220
+        && data.logoUrl is string && data.logoUrl.size() <= 500 && (data.logoUrl == "" || data.logoUrl.matches("^https://.*$"))
+        && data.faviconUrl is string && data.faviconUrl.size() <= 500 && (data.faviconUrl == "" || data.faviconUrl.matches("^https://.*$"))
+        && data.shareImageUrl is string && data.shareImageUrl.size() <= 500 && (data.shareImageUrl == "" || data.shareImageUrl.matches("^https://.*$"))
+        && data.loaderBackground is string && data.loaderBackground.matches("^#[0-9a-fA-F]{6}$")
+        && validSocialLinks(data.social)
+        && data.updatedAt is timestamp;
+    }
+
+    function validCategory(data) {
+      return data.keys().hasOnly([
+          "name", "description", "type", "active", "sortOrder", "createdAt", "updatedAt"
+        ])
+        && data.keys().hasAll([
+          "name", "description", "type", "active", "sortOrder", "createdAt", "updatedAt"
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 55
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 220
+        && data.type in ["safe", "counter", "generic"]
+        && data.active is bool
+        && data.sortOrder is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validProduct(data) {
+      return data.keys().hasOnly([
+          "name", "categoryId", "description", "price", "imageUrls", "active", "sortOrder", "createdAt", "updatedAt"
+        ])
+        && data.keys().hasAll([
+          "name", "categoryId", "description", "active", "sortOrder", "createdAt", "updatedAt"
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 80
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && (! ("price" in data) || (data.price is string && data.price.size() <= 50))
+        && (! ("imageUrls" in data) || (data.imageUrls is list && data.imageUrls.size() <= 8))
+        && data.active is bool
+        && data.sortOrder is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /siteContent/{documentId} {
+      allow get: if documentId == "current";
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && documentId == "current"
+        && validContent(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() && documentId == "current";
+    }
+
+    match /siteSettings/{documentId} {
+      allow get: if documentId == "current";
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && documentId == "current"
+        && validSettings(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() && documentId == "current";
+    }
+
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && validCategory(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && validCategory(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["name", "description", "type", "active", "sortOrder", "updatedAt"]);
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow get, list: if isAdmin() || resource.data.active == true;
+      allow create: if isAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && validProduct(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["name", "categoryId", "description", "price", "imageUrls", "active", "sortOrder", "updatedAt"]);
+      allow delete: if isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          "name", "phone", "message", "products", "status", "consent", "consentAt", "createdAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "name", "phone", "message", "products", "status", "consent", "consentAt", "createdAt"
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches("^\\+?[0-9]{8,15}$")
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 3
+        && request.resource.data.message.size() <= 1200
+        && request.resource.data.products is string
+        && request.resource.data.products.size() >= 1
+        && request.resource.data.products.size() <= 500
+        && request.resource.data.status == "new"
+        && request.resource.data.consent == true
+        && request.resource.data.consentAt == request.time
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["status", "updatedAt"])
+        && request.resource.data.status in ["new", "in-progress", "resolved"]
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /activity/{activityId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["action", "actorUid", "actorEmail", "createdAt"])
+        && request.resource.data.keys().hasAll(["action", "actorUid", "actorEmail", "createdAt"])
+        && request.resource.data.action is string
+        && request.resource.data.action.size() >= 1
+        && request.resource.data.action.size() <= 300
+        && request.resource.data.actorUid is string
+        && request.resource.data.actorUid.size() >= 1
+        && request.resource.data.actorUid.size() <= 128
+        && request.resource.data.actorEmail is string
+        && request.resource.data.actorEmail.size() <= 254
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /system/{documentId} {
+      allow get: if documentId == "setup";
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && documentId == "setup";
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

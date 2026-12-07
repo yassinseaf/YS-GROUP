@@ -1,0 +1,652 @@
+(() => {
+  const toast = document.querySelector("[data-toast]");
+  const toastMessage = toast && toast.querySelector("[data-toast-message]");
+  const toastProgress = toast && toast.querySelector("[data-toast-progress]");
+  let toastTimer;
+
+  function showToast(message) {
+    if (!toast || !toastMessage || !toastProgress) return;
+    toastMessage.textContent = message;
+    toast.classList.add("is-visible");
+    toastProgress.classList.remove("is-running");
+    void toastProgress.offsetWidth;
+    toastProgress.classList.add("is-running");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.classList.remove("is-visible");
+      toastProgress.classList.remove("is-running");
+    }, 3200);
+  }
+
+  document.querySelectorAll("[data-current-year]").forEach((element) => {
+    element.textContent = String(new Date().getFullYear());
+  });
+
+  const themeToggle = document.querySelector("[data-theme-toggle]");
+  if (themeToggle) {
+    let activeTheme = "light";
+    try {
+      const savedTheme = window.localStorage.getItem("ys-group-theme");
+      if (savedTheme === "dark") {
+        activeTheme = "dark";
+      } else if (savedTheme && savedTheme !== "light") {
+        window.localStorage.removeItem("ys-group-theme");
+        showToast("تم تجاهل إعداد مظهر غير صالح.");
+      }
+    } catch (error) {
+      showToast("تعذّر قراءة إعداد المظهر المحفوظ؛ استُخدم الوضع الفاتح.");
+    }
+
+    function applyTheme(theme) {
+      activeTheme = theme;
+      document.documentElement.dataset.theme = theme;
+      const nextTheme = theme === "dark" ? "الفاتح" : "الداكن";
+      themeToggle.setAttribute("aria-label", `التبديل إلى الوضع ${nextTheme}`);
+      themeToggle.setAttribute("title", `التبديل إلى الوضع ${nextTheme}`);
+      themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+      themeToggle.querySelector("[data-theme-label]").textContent = `الوضع ${nextTheme}`;
+
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = theme === "dark" ? "#071f2b" : "#ffffff";
+    }
+
+    applyTheme(activeTheme);
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = activeTheme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      try {
+        window.localStorage.setItem("ys-group-theme", nextTheme);
+      } catch (error) {
+        showToast("تغيّر المظهر، لكن تعذّر حفظ اختيارك في هذا المتصفح.");
+      }
+    });
+  }
+
+  let siteData = window.YSGroupPublicData ||
+    (window.YSGroupSiteData ? window.YSGroupSiteData.defaults : null);
+  if (window.YSGroupCloudStatus && window.YSGroupCloudStatus.publicDataError && !document.body.classList.contains("admin-body")) {
+    showToast("تعذّر تحميل آخر بيانات الموقع من Firestore؛ عُرضت البيانات الافتراضية مؤقتًا.");
+  }
+
+  function safeHttpsUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" ? url.href : "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function applyPublicSettings(data) {
+    if (!data) return;
+    const settings = data.settings || {};
+    const setMeta = (selector, value) => { const element = document.querySelector(selector); if (element && value) element.setAttribute("content", value); };
+    const title = settings.pageTitle || "YS GROUP | خزن وماكينات عدّ النقود";
+    const description = settings.metaDescription || "YS GROUP — خزن وماكينات عدّ النقود.";
+    document.title = title;
+    setMeta('meta[name="description"]', description);
+    setMeta('meta[property="og:site_name"]', settings.siteName || "YS GROUP");
+    setMeta('meta[property="og:title"]', settings.shareTitle || title);
+    setMeta('meta[property="og:description"]', settings.shareDescription || description);
+    setMeta('meta[name="twitter:title"]', settings.shareTitle || title);
+    setMeta('meta[name="twitter:description"]', settings.shareDescription || description);
+    const shareImage = safeHttpsUrl(settings.shareImageUrl || "") || (settings.shareImageUrl && settings.shareImageUrl.startsWith("/") ? new URL(settings.shareImageUrl, location.origin).href : "");
+    if (shareImage) { setMeta('meta[property="og:image"]', shareImage); setMeta('meta[name="twitter:image"]', shareImage); }
+    const logoUrl = safeHttpsUrl(settings.logoUrl || "");
+    const faviconUrl = safeHttpsUrl(settings.faviconUrl || "") || logoUrl;
+    if (faviconUrl) document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((link) => { link.href = faviconUrl; });
+    if (logoUrl) document.querySelectorAll(".brand-image, .admin-brand img, .hero-art img, .about-brand img").forEach((image) => { image.src = logoUrl; });
+    if (settings.loaderBackground && /^#[0-9a-f]{6}$/i.test(settings.loaderBackground)) document.documentElement.style.setProperty("--ys-loader-bg", settings.loaderBackground);
+    const loader = document.getElementById("ys-loader");
+    if (loader && settings.loaderBackground && /^#[0-9a-f]{6}$/i.test(settings.loaderBackground)) loader.style.background = settings.loaderBackground;
+    document.querySelectorAll("[data-site-content]").forEach((element) => {
+      const value = data.content[element.dataset.siteContent];
+      if (typeof value === "string") element.textContent = value;
+    });
+
+    const phone = String(data.settings.phone || "").replace(/\D/g, "");
+    if (/^\d{8,15}$/.test(phone)) {
+      const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent("مرحبا")}`;
+      document.querySelectorAll("a.is-whatsapp").forEach((link) => { link.href = whatsappUrl; });
+      document.querySelectorAll("a.is-call").forEach((link) => { link.href = `tel:+${phone}`; });
+    }
+    const social = data.settings.social || {};
+    const whatsappUrl = safeHttpsUrl(social.whatsapp || "");
+    if (whatsappUrl) {
+      document.querySelectorAll("a.is-whatsapp").forEach((link) => { link.href = whatsappUrl; });
+    }
+
+    document.querySelectorAll("[data-site-social]").forEach((link) => {
+      const network = link.dataset.siteSocial;
+      const url = safeHttpsUrl(social[network] || "");
+      link.hidden = !url;
+      if (url) link.href = url;
+    });
+  }
+
+  function renderHomeCategories(data) {
+    const grid = document.querySelector("[data-category-grid]");
+    if (!grid || !data) return;
+    const templates = new Map(Array.from(grid.querySelectorAll("[data-category-id]"))
+      .map((card) => [card.dataset.categoryId, card.cloneNode(true)]));
+    const categories = data.categories.filter((category) => category.active);
+    const cards = categories.map((category, index) => {
+      const templateId = category.type === "counter" ? "counters" : "safes";
+      const template = templates.get(category.id) || templates.get(templateId);
+      if (!template) return null;
+      const card = template.cloneNode(true);
+      card.dataset.categoryId = category.id;
+      card.href = `products.html?category=${encodeURIComponent(category.id)}`;
+      card.classList.remove("category-safe", "category-counter");
+      if (category.type === "safe") card.classList.add("category-safe");
+      if (category.type === "counter") card.classList.add("category-counter");
+      const number = card.querySelector(".category-number");
+      if (number) number.textContent = `${String(index + 1).padStart(2, "0")} / ${category.name}`;
+      const name = card.querySelector("[data-category-name]");
+      if (name) name.textContent = category.name;
+      const action = card.querySelector("[data-category-action]");
+      if (action) action.textContent = category.type === "counter" ? "اكتشف فئة الماكينات" : `اكتشف فئة ${category.name}`;
+      const visual = card.querySelector(".category-visual");
+      if (visual) {
+        visual.classList.remove("safe-visual", "counter-visual", "generic-category-visual");
+        if (category.type === "safe") visual.classList.add("safe-visual");
+        else if (category.type === "counter") visual.classList.add("counter-visual");
+        else {
+          visual.classList.add("generic-category-visual");
+          visual.replaceChildren();
+          const mark = document.createElement("span");
+          mark.className = "generated-art-mark";
+          mark.textContent = category.name.trim().charAt(0);
+          visual.append(mark);
+        }
+      }
+      return card;
+    }).filter(Boolean);
+
+    grid.replaceChildren(...cards);
+    if (!cards.length) {
+      const empty = document.createElement("p");
+      empty.className = "category-empty-state";
+      empty.textContent = "لا توجد تصنيفات ظاهرة حاليًا.";
+      grid.append(empty);
+    }
+  }
+
+  function renderCatalogCategories(data) {
+    const filterList = document.querySelector("[data-category-filter-list]");
+    if (!filterList || !data) return;
+    const categories = data.categories.filter((category) => category.active);
+    const products = (data.products || []).filter((product) => product.active);
+    const makeFilter = (value, label, count) => {
+      const button = document.createElement("button");
+      button.className = `filter-button${value === "all" ? " is-selected" : ""}`;
+      button.type = "button";
+      button.dataset.filter = value;
+      button.setAttribute("aria-pressed", String(value === "all"));
+      button.append(document.createTextNode(label));
+      const number = document.createElement("span");
+      number.textContent = String(count).padStart(2, "0");
+      button.append(number);
+      return button;
+    };
+    filterList.replaceChildren(makeFilter("all", "كل المنتجات", products.length));
+    categories.forEach((category) => {
+      const count = products.filter((product) => product.categoryId === category.id).length;
+      filterList.append(makeFilter(category.id, category.name, count));
+    });
+    const count = document.querySelector("[data-catalog-category-count]");
+    if (count) count.textContent = String(categories.length).padStart(2, "0");
+  }
+
+  function renderLiveProductCards(data) {
+    const grid = document.querySelector("[data-product-grid]");
+    if (!grid || !data) return [];
+    const categories = new Map(data.categories.map((category) => [category.id, category]));
+    const products = (data.products || []).filter((product) => product.active && categories.get(product.categoryId)?.active);
+    grid.replaceChildren();
+
+    products.forEach((product, index) => {
+      const category = categories.get(product.categoryId);
+      const card = document.createElement("article");
+      card.className = "product-card live-product-card";
+      card.dataset.productId = product.id;
+      card.dataset.category = product.categoryId;
+      card.dataset.name = product.name;
+
+      const art = document.createElement("div");
+      art.className = `product-art generic-product-art${category.type === "safe" ? " safe-visual" : category.type === "counter" ? " counter-visual" : ""}`;
+      const tag = document.createElement("span");
+      tag.className = "product-tag";
+      tag.textContent = `منتج ${String(index + 1).padStart(2, "0")}`;
+      art.append(tag);
+
+      const imageUrls = Array.isArray(product.imageUrls) ? product.imageUrls : [];
+      if (imageUrls.length) {
+        const image = document.createElement("img");
+        image.className = "live-product-image";
+        image.src = imageUrls[0];
+        image.alt = product.name;
+        image.loading = "lazy";
+        image.decoding = "async";
+        art.append(image);
+        if (imageUrls.length > 1) {
+          const thumbnails = document.createElement("div");
+          thumbnails.className = "live-product-thumbnails";
+          imageUrls.forEach((url, imageIndex) => {
+            const thumbnailButton = document.createElement("button");
+            thumbnailButton.className = `live-product-thumbnail${imageIndex === 0 ? " is-active" : ""}`;
+            thumbnailButton.type = "button";
+            thumbnailButton.setAttribute("aria-label", `عرض الصورة ${imageIndex + 1} من ${product.name}`);
+            const thumbnailImage = document.createElement("img");
+            thumbnailImage.src = url;
+            thumbnailImage.alt = "";
+            thumbnailImage.loading = "lazy";
+            thumbnailButton.append(thumbnailImage);
+            thumbnailButton.addEventListener("click", () => {
+              image.src = url;
+              thumbnails.querySelectorAll(".live-product-thumbnail").forEach((button) => button.classList.remove("is-active"));
+              thumbnailButton.classList.add("is-active");
+            });
+            thumbnails.append(thumbnailButton);
+          });
+          art.append(thumbnails);
+        }
+      } else {
+        art.setAttribute("aria-hidden", "true");
+        const mark = document.createElement("span");
+        mark.className = "generated-art-mark";
+        mark.textContent = product.name.trim().charAt(0) || "YS";
+        art.append(mark);
+      }
+
+      const content = document.createElement("div");
+      content.className = "product-content";
+      const meta = document.createElement("div");
+      meta.className = "product-meta";
+      meta.append(document.createTextNode(category.name));
+      const favorite = document.createElement("button");
+      favorite.className = "icon-button favorite-button";
+      favorite.type = "button";
+      favorite.dataset.favorite = product.id;
+      favorite.setAttribute("aria-pressed", "false");
+      favorite.setAttribute("aria-label", `إضافة ${product.name} إلى المفضلة`);
+      const heart = document.createElement("span");
+      heart.setAttribute("aria-hidden", "true");
+      heart.textContent = "♡";
+      favorite.append(heart);
+      meta.append(favorite);
+
+      const title = document.createElement("h2");
+      title.textContent = product.name;
+      const description = document.createElement("p");
+      description.textContent = product.description;
+      const footer = document.createElement("div");
+      footer.className = "product-footer";
+      const price = document.createElement("span");
+      price.className = "price-prompt";
+      price.textContent = product.price || "السعر عند الاستفسار";
+      const addButton = document.createElement("button");
+      addButton.className = "add-button";
+      addButton.type = "button";
+      addButton.dataset.addProduct = product.id;
+      addButton.setAttribute("aria-pressed", "false");
+      addButton.textContent = "أضف للاستفسار";
+      footer.append(price, addButton);
+      content.append(meta, title, description, footer);
+      card.append(art, content);
+      grid.append(card);
+    });
+    return Array.from(grid.querySelectorAll("[data-product-id]"));
+  }
+
+  applyPublicSettings(siteData);
+  renderHomeCategories(siteData);
+  renderCatalogCategories(siteData);
+  let renderedProductCards = renderLiveProductCards(siteData);
+
+  const menuToggle = document.querySelector(".menu-toggle");
+  const primaryNav = document.querySelector(".primary-nav");
+  if (menuToggle && primaryNav) {
+    menuToggle.addEventListener("click", () => {
+      const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", String(!isOpen));
+      primaryNav.classList.toggle("is-open", !isOpen);
+    });
+
+    primaryNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        menuToggle.setAttribute("aria-expanded", "false");
+        primaryNav.classList.remove("is-open");
+      });
+    });
+  }
+
+  // Scroll reveal: progressive, subtle entrances with a safe fallback.
+  const revealTargets = document.querySelectorAll(
+    ".section-heading, .category-card, .about-brand, .about-copy, .about-aside, .closing-inner, .catalog-hero-inner > div, .catalog-tools, .filter-panel, .results-heading, .product-card, .inquiry-panel"
+  );
+
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    revealTargets.forEach((element, index) => {
+      element.classList.add("reveal-on-scroll");
+      const siblingIndex = Array.from(element.parentElement.children).indexOf(element);
+      element.style.setProperty("--reveal-delay", `${Math.min(siblingIndex * 65, 195)}ms`);
+      if (element.matches(".about-brand, .about-aside, .filter-panel")) {
+        element.classList.add("reveal-from-side");
+      }
+    });
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-revealed");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -28px 0px" });
+
+    revealTargets.forEach((element) => revealObserver.observe(element));
+  }
+
+  const productGrid = document.querySelector("[data-product-grid]");
+  if (!productGrid) {
+    window.addEventListener("ysgroup:data-updated", (event) => {
+      const next = event.detail;
+      if (!next) return;
+      siteData = next;
+      applyPublicSettings(next);
+      renderHomeCategories(next);
+      renderCatalogCategories(next);
+    });
+    return;
+  }
+
+  let productCards = renderedProductCards;
+  let productsById = new Map((siteData && siteData.products ? siteData.products : []).map((product) => [product.id, product]));
+  const searchInput = document.querySelector("[data-search]");
+  const sortSelect = document.querySelector("[data-sort]");
+  const resultCount = document.querySelector("[data-result-count]");
+  const emptyState = document.querySelector("[data-empty-state]");
+  const inquiryPanel = document.querySelector("[data-inquiry-panel]");
+  const inquiryList = document.querySelector("[data-inquiry-list]");
+  const inquiryEmpty = document.querySelector("[data-inquiry-empty]");
+  const copyFallback = document.querySelector("[data-copy-fallback]");
+  let categoryFilters = Array.from(document.querySelectorAll("[data-filter]"));
+  const viewButtons = Array.from(document.querySelectorAll("[data-view]"));
+  const favoriteFilter = document.querySelector("[data-show-favorites]");
+  let categoryNames = new Map((siteData ? siteData.categories : []).map((category) => [category.id, category.name]));
+  let validProductKeys = new Set(productCards.map((card) => `product:${card.dataset.productId}`));
+  let favorites = loadSet("ys-group-favorites", validProductKeys);
+  let inquiryItems = loadSet("ys-group-inquiry", validProductKeys);
+
+  let activeCategory = new URLSearchParams(window.location.search).get("category") || "all";
+  let favoritesOnly = false;
+  let searchTerm = "";
+  if (activeCategory !== "all" && !categoryNames.has(activeCategory)) activeCategory = "all";
+
+  function loadSet(key, allowedItems) {
+    let storedValue;
+    try {
+      storedValue = window.localStorage.getItem(key);
+    } catch (error) {
+      showToast("تعذّر الوصول إلى التخزين المحلي في هذا المتصفح.");
+      return new Set();
+    }
+    if (!storedValue) return new Set();
+    try {
+      const value = JSON.parse(storedValue);
+      if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
+        const validItems = value.filter((item) => allowedItems.has(item));
+        if (validItems.length !== value.length) {
+          try { window.localStorage.setItem(key, JSON.stringify(validItems)); } catch (error) {
+            showToast("تعذّر تحديث بيانات القوائم المحفوظة.");
+          }
+        }
+        return new Set(validItems);
+      }
+    } catch (error) {
+      // Invalid local data is discarded below.
+    }
+    try { window.localStorage.removeItem(key); } catch (error) {
+      showToast("تعذّر إصلاح بيانات القوائم المحفوظة.");
+    }
+    return new Set();
+  }
+
+  function saveSet(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(Array.from(value))); }
+    catch (error) { showToast("تعذّر حفظ التغييرات في التخزين المحلي."); }
+  }
+
+  function productName(key) {
+    const product = productsById.get(key.replace(/^product:/, ""));
+    return product ? product.name : "منتج غير متاح";
+  }
+
+  function updateCounts() {
+    document.querySelectorAll("[data-favorite-count]").forEach((element) => {
+      element.textContent = String(favorites.size);
+    });
+    document.querySelectorAll("[data-inquiry-count]").forEach((element) => {
+      element.textContent = String(inquiryItems.size);
+    });
+  }
+
+  function updateCardButtons() {
+    productCards.forEach((card) => {
+      const key = `product:${card.dataset.productId}`;
+      const favoriteButton = card.querySelector("[data-favorite]");
+      const addButton = card.querySelector("[data-add-product]");
+      const isFavorite = favorites.has(key);
+      const isSelected = inquiryItems.has(key);
+      if (favoriteButton) {
+        favoriteButton.setAttribute("aria-pressed", String(isFavorite));
+        favoriteButton.setAttribute("aria-label", `${isFavorite ? "إزالة" : "إضافة"} ${productName(key)} ${isFavorite ? "من" : "إلى"} المفضلة`);
+        favoriteButton.querySelector("span").textContent = isFavorite ? "♥" : "♡";
+      }
+      if (addButton) {
+        addButton.setAttribute("aria-pressed", String(isSelected));
+        addButton.textContent = isSelected ? "تمت الإضافة ✓" : "أضف للاستفسار";
+      }
+    });
+  }
+
+  function updateInquiryPanel() {
+    updateCounts();
+    if (inquiryList) {
+      inquiryList.replaceChildren();
+      inquiryItems.forEach((key) => {
+        const chip = document.createElement("li");
+        chip.textContent = productName(key);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.dataset.removeInquiryProduct = key;
+        remove.setAttribute("aria-label", `إزالة ${productName(key)} من الاستفسار`);
+        remove.textContent = "إزالة";
+        chip.append(remove);
+        inquiryList.append(chip);
+      });
+    }
+    if (inquiryEmpty) inquiryEmpty.hidden = inquiryItems.size > 0;
+    const sendButton = document.querySelector("[data-send-inquiry]");
+    if (sendButton) sendButton.disabled = inquiryItems.size === 0;
+  }
+
+  function updateFilters() {
+    categoryFilters.forEach((button) => {
+      const selected = button.dataset.filter === activeCategory;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    if (favoriteFilter) {
+      favoriteFilter.setAttribute("aria-pressed", String(favoritesOnly));
+      favoriteFilter.classList.toggle("is-selected", favoritesOnly);
+    }
+  }
+
+  function renderProducts() {
+    const sortMode = sortSelect ? sortSelect.value : "default";
+    const visibleCards = productCards.filter((card) => {
+      const key = `product:${card.dataset.productId}`;
+      const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
+      const matchesSearch = card.dataset.name.toLocaleLowerCase("ar").includes(searchTerm);
+      const matchesFavorites = !favoritesOnly || favorites.has(key);
+      return matchesCategory && matchesSearch && matchesFavorites;
+    });
+    if (sortMode === "name-asc") visibleCards.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, "ar"));
+    else if (sortMode === "name-desc") visibleCards.sort((a, b) => b.dataset.name.localeCompare(a.dataset.name, "ar"));
+    visibleCards.forEach((card) => productGrid.append(card));
+    productCards.forEach((card) => { card.hidden = !visibleCards.includes(card); });
+    resultCount.textContent = visibleCards.length === 0 ? "لا توجد منتجات مطابقة" : `يتم عرض ${visibleCards.length} منتجات`;
+    productGrid.hidden = visibleCards.length === 0;
+    emptyState.hidden = visibleCards.length !== 0;
+    updateFilters();
+    updateCardButtons();
+    updateInquiryPanel();
+  }
+
+  function bindCategoryFilterButtons() {
+    categoryFilters = Array.from(document.querySelectorAll("[data-filter]"));
+    categoryFilters.forEach((button) => button.addEventListener("click", () => {
+      activeCategory = button.dataset.filter;
+      favoritesOnly = false;
+      renderProducts();
+    }));
+  }
+
+  window.addEventListener("ysgroup:data-updated", (event) => {
+    const next = event.detail;
+    if (!next) return;
+    siteData = next;
+    applyPublicSettings(next);
+    renderHomeCategories(next);
+    renderCatalogCategories(next);
+    const nextCards = renderLiveProductCards(next);
+    renderedProductCards = nextCards;
+    productCards = nextCards;
+    productsById = new Map((next.products || []).map((product) => [product.id, product]));
+    categoryNames = new Map((next.categories || []).map((category) => [category.id, category.name]));
+    validProductKeys = new Set(productCards.map((card) => `product:${card.dataset.productId}`));
+    favorites = new Set(Array.from(favorites).filter((key) => validProductKeys.has(key)));
+    inquiryItems = new Set(Array.from(inquiryItems).filter((key) => validProductKeys.has(key)));
+    bindCategoryFilterButtons();
+    if (activeCategory !== "all" && !categoryNames.has(activeCategory)) activeCategory = "all";
+    renderProducts();
+  });
+
+  function toggleFavorite(key) {
+    if (favorites.has(key)) {
+      favorites.delete(key);
+      showToast(`أُزيل ${productName(key)} من المفضلة.`);
+    } else {
+      favorites.add(key);
+      showToast(`أُضيف ${productName(key)} إلى المفضلة.`);
+    }
+    saveSet("ys-group-favorites", favorites);
+    renderProducts();
+  }
+
+  bindCategoryFilterButtons();
+  if (searchInput) searchInput.addEventListener("input", () => {
+    searchTerm = searchInput.value.trim().toLocaleLowerCase("ar");
+    renderProducts();
+  });
+  if (sortSelect) sortSelect.addEventListener("change", renderProducts);
+
+  viewButtons.forEach((button) => button.addEventListener("click", () => {
+    const isList = button.dataset.view === "list";
+    productGrid.classList.toggle("is-list", isList);
+    viewButtons.forEach((viewButton) => viewButton.setAttribute("aria-pressed", String(viewButton === button)));
+  }));
+
+  productGrid.addEventListener("click", (event) => {
+    const favoriteButton = event.target.closest("[data-favorite]");
+    const addButton = event.target.closest("[data-add-product]");
+    if (favoriteButton) {
+      toggleFavorite(`product:${favoriteButton.dataset.favorite}`);
+      return;
+    }
+    if (addButton) {
+      const key = `product:${addButton.dataset.addProduct}`;
+      if (inquiryItems.has(key)) inquiryItems.delete(key);
+      else inquiryItems.add(key);
+      saveSet("ys-group-inquiry", inquiryItems);
+      updateCardButtons();
+      updateInquiryPanel();
+      showToast(inquiryItems.has(key) ? `أُضيف ${productName(key)} إلى الاستفسار.` : `أُزيل ${productName(key)} من الاستفسار.`);
+    }
+  });
+
+  if (inquiryList) inquiryList.addEventListener("click", (event) => {
+    const remove = event.target.closest("[data-remove-inquiry-product]");
+    if (!remove) return;
+    inquiryItems.delete(remove.dataset.removeInquiryProduct);
+    saveSet("ys-group-inquiry", inquiryItems);
+    updateCardButtons();
+    updateInquiryPanel();
+  });
+
+  if (favoriteFilter) favoriteFilter.addEventListener("click", () => {
+    favoritesOnly = !favoritesOnly;
+    activeCategory = "all";
+    renderProducts();
+  });
+  document.querySelector("[data-reset-filters]")?.addEventListener("click", () => {
+    activeCategory = "all";
+    favoritesOnly = false;
+    searchTerm = "";
+    if (searchInput) searchInput.value = "";
+    renderProducts();
+  });
+
+  const inquiryForm = document.querySelector("[data-inquiry-form]");
+  if (inquiryForm) {
+    const sendButton = inquiryForm.querySelector("[data-send-inquiry]");
+    const status = inquiryForm.querySelector("[data-inquiry-submit-status]");
+    if (!window.YSGroupCloud) {
+      status.textContent = "تعذّر الاتصال بخدمة الإرسال. حاول لاحقًا أو تواصل معنا عبر واتساب.";
+      sendButton.disabled = true;
+    }
+
+    inquiryForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!window.YSGroupCloud || inquiryItems.size === 0) return;
+
+      const formData = new FormData(inquiryForm);
+      status.textContent = "";
+      sendButton.disabled = true;
+      try {
+        await window.YSGroupCloud.createInquiry({
+          name: String(formData.get("name") || ""),
+          phone: String(formData.get("phone") || ""),
+          message: String(formData.get("message") || ""),
+          products: Array.from(inquiryItems, productName).join(", "),
+          consent: formData.get("consent") === "on"
+        });
+        inquiryItems.clear();
+        saveSet("ys-group-inquiry", inquiryItems);
+        inquiryForm.reset();
+        if (copyFallback) {
+          copyFallback.hidden = true;
+          copyFallback.value = "";
+        }
+        status.textContent = "تم إرسال استفسارك بنجاح. ستتواصل معك الشركة.";
+        showToast("وصل استفسارك إلى YS GROUP.");
+      } catch (error) {
+        console.error("Could not submit the customer inquiry.", error);
+        status.textContent = error.code === "permission-denied"
+          ? "تعذّر الإرسال بسبب إعدادات قاعدة البيانات. تواصل معنا عبر واتساب."
+          : error.code === "unavailable" || error.code === "network-request-failed"
+            ? "تعذّر الاتصال الآن. تحقق من الإنترنت وحاول مجددًا."
+            : error.message || "تعذّر إرسال الاستفسار. حاول مجددًا.";
+      } finally {
+        sendButton.disabled = inquiryItems.size === 0 || !window.YSGroupCloud;
+        updateInquiryPanel();
+      }
+    });
+  }
+
+  const initialFilter = categoryFilters.find((button) => button.dataset.filter === activeCategory);
+  if (!initialFilter) activeCategory = "all";
+  updateFilters();
+  renderProducts();
+})();
