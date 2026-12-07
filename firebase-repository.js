@@ -110,12 +110,7 @@ function sortByOrder(items) {
 }
 
 function withCoreCategories(items) {
-  const categories = [...items];
-  if (!categories.some((category) => category.id === "safes")) {
-    const safeCategory = defaults.categories.find((category) => category.id === "safes");
-    if (safeCategory) categories.push({ ...safeCategory });
-  }
-  return sortByOrder(categories);
+  return sortByOrder([...items]);
 }
 
 export async function loadPublicSiteData() {
