@@ -57,9 +57,11 @@ service cloud.firestore {
     }
 
     function validSettings(data) {
-      return data.keys().hasOnly(["phone", "siteName", "pageTitle", "metaDescription", "shareTitle", "shareDescription", "logoUrl", "faviconUrl", "shareImageUrl", "loaderBackground", "social", "updatedAt"])
+      return data.keys().hasOnly(["phone", "orderWhatsapp", "shareVersion", "siteName", "pageTitle", "metaDescription", "shareTitle", "shareDescription", "logoUrl", "faviconUrl", "shareImageUrl", "loaderBackground", "social", "updatedAt"])
         && data.keys().hasAll(["phone", "siteName", "pageTitle", "metaDescription", "shareTitle", "shareDescription", "logoUrl", "faviconUrl", "shareImageUrl", "loaderBackground", "social", "updatedAt"])
         && data.phone is string && data.phone.matches("^\\+?[0-9]{8,15}$")
+        && (!("orderWhatsapp" in data) || (data.orderWhatsapp is string && data.orderWhatsapp.matches("^[0-9]{8,15}$")))
+        && (!("shareVersion" in data) || (data.shareVersion is string && data.shareVersion.size() <= 40))
         && data.siteName is string && data.siteName.size() >= 1 && data.siteName.size() <= 70
         && data.pageTitle is string && data.pageTitle.size() >= 1 && data.pageTitle.size() <= 100
         && data.metaDescription is string && data.metaDescription.size() >= 1 && data.metaDescription.size() <= 220
