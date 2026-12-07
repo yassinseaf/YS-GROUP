@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+.firebase/
+.env
+.env.*
+firebase-debug.log
+ui-debug.log
