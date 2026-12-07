@@ -62,8 +62,23 @@
     });
   }
 
-  let siteData = window.YSGroupPublicData ||
-    (window.YSGroupSiteData ? window.YSGroupSiteData.defaults : null);
+  function ensureCoreCategories(data) {
+    if (!data || !Array.isArray(data.categories)) return data;
+    if (!data.categories.some((category) => category && category.id === "safes")) {
+      data.categories.push({
+        id: "safes",
+        name: "الخزن",
+        description: "خزن لحفظ مقتنياتك ومستنداتك بأمان.",
+        type: "safe",
+        active: true,
+        sortOrder: 0
+      });
+    }
+    return data;
+  }
+
+  let siteData = ensureCoreCategories(window.YSGroupPublicData ||
+    (window.YSGroupSiteData ? window.YSGroupSiteData.defaults : null));
   if (window.YSGroupCloudStatus && window.YSGroupCloudStatus.publicDataError && !document.body.classList.contains("admin-body")) {
     showToast("تعذّر تحميل آخر بيانات الموقع من Firestore؛ عُرضت البيانات الافتراضية مؤقتًا.");
   }
@@ -350,7 +365,7 @@
   const productGrid = document.querySelector("[data-product-grid]");
   if (!productGrid) {
     window.addEventListener("ysgroup:data-updated", (event) => {
-      const next = event.detail;
+      const next = ensureCoreCategories(event.detail);
       if (!next) return;
       siteData = next;
       applyPublicSettings(next);
@@ -514,7 +529,7 @@
   }
 
   window.addEventListener("ysgroup:data-updated", (event) => {
-    const next = event.detail;
+    const next = ensureCoreCategories(event.detail);
     if (!next) return;
     siteData = next;
     applyPublicSettings(next);
