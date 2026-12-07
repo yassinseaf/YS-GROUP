@@ -189,7 +189,13 @@
             <fieldset class="settings-card settings-card-whatsapp"><legend>WhatsApp ومعاينة الرابط</legend><p class="admin-form-hint">يتحكم هذا القسم في الصورة والعنوان والوصف عند إرسال رابط الموقع. قد تحتفظ واتساب بنسخة مؤقتة.</p><div class="admin-form-grid">
               <label>عنوان مشاركة واتساب<input name="shareTitle" maxlength="100" required></label>
               <label class="admin-field-wide">الوصف الظاهر أسفل رابط واتساب<input name="shareDescription" maxlength="220" required></label>
-              <label class="admin-field-wide">رابط صورة مشاركة واتساب (HTTPS)<input name="shareImageUrl" type="url" placeholder="https://res.cloudinary.com/..."><small>أو ارفع صورة المعاينة 1200×630:</small><input name="shareImageUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              <label class="admin-field-wide">رابط صورة مشاركة واتساب (HTTPS)<input name="shareImageUrl" type="url" placeholder="https://res.cloudinary.com/..."><small>أو ارفع صورة المعاينة 1200×630 من جهازك. بعد الرفع اضغط حفظ الإعدادات.</small><input name="shareImageUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              <input name="shareVersion" type="hidden">
+              <div class="admin-field-wide admin-share-link-tools">
+                <p class="admin-form-hint">بعد حفظ الصورة، انسخ رابط المشاركة الجديد حتى تظهر المعاينة المحدثة حتى لو واتساب خزّن الرابط القديم.</p>
+                <button class="admin-button-quiet" type="button" data-copy-share-link="home">نسخ رابط الموقع بمعاينة محدثة</button>
+                <button class="admin-button-quiet" type="button" data-copy-share-link="products">نسخ رابط المنتجات بمعاينة محدثة</button>
+              </div>
             </div></fieldset>
             <fieldset class="settings-card settings-card-brand"><legend>الشعار وأيقونة الموقع وشاشة البداية</legend><p class="admin-form-hint">الشعار يظهر داخل الموقع، والأيقونة تظهر في تبويب المتصفح ونتائج البحث عند دعمها.</p><div class="admin-form-grid">
               <label class="admin-field-wide">رابط شعار الموقع (HTTPS)<input name="logoUrl" type="url" placeholder="https://res.cloudinary.com/..."><small>أو ارفع ملف الشعار مباشرة:</small><input name="logoUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
