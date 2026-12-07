@@ -197,7 +197,8 @@
               <label>لون خلفية شاشة البداية<input name="loaderBackground" type="color" value="#071f2b"></label>
             </div></fieldset>
             <fieldset><legend>التواصل الأساسي</legend><div class="admin-form-grid">
-              <label>رقم الهاتف وواتساب<input name="phone" inputmode="tel" autocomplete="tel" placeholder="201158112047" pattern="\+?[0-9]{8,15}" required><small>اكتب رمز الدولة والأرقام فقط، مثال: 201XXXXXXXXX</small></label>
+              <label>رقم الهاتف<input name="phone" inputmode="tel" autocomplete="tel" placeholder="201158112047" pattern="\\+?[0-9]{8,15}" required><small>رقم الاتصال الأساسي مع رمز الدولة.</small></label>
+              <label>رقم واتساب استقبال طلبات الشراء<input name="orderWhatsapp" inputmode="tel" autocomplete="tel" placeholder="201XXXXXXXXX" pattern="\\+?[0-9]{8,15}" required><small>الرقم الذي ستصل إليه طلبات الشراء، مع رمز الدولة.</small></label>
             </div></fieldset>
             <fieldset><legend>روابط الشبكات الاجتماعية</legend><div class="admin-form-grid">
               <label>فيسبوك<input name="facebook" type="url" inputmode="url" placeholder="https://facebook.com/..."></label>
@@ -252,8 +253,10 @@
       <div class="admin-form-grid admin-dialog-form">
         <label>اسم المنتج<input name="name" maxlength="80" required></label>
         <label>التصنيف<select name="categoryId" required></select></label>
-        <label class="admin-field-wide">وصف المنتج<textarea name="description" rows="3" maxlength="300" required></textarea></label>
+        <label class="admin-field-wide">وصف المنتج<textarea name="description" rows="4" maxlength="1500" required></textarea></label>
+        <label>الموديل / رقم المنتج<input name="model" maxlength="100" placeholder="مثال: YS-500"></label>
         <label>السعر (اختياري)<input name="price" maxlength="50" placeholder="مثال: 1200 ج.م"></label>
+        <label class="admin-field-wide">المواصفات والتفاصيل<textarea name="specifications" rows="5" maxlength="3000" placeholder="اكتب كل مواصفة في سطر مستقل، مثل السعة، الأبعاد، الخامة، المميزات..."></textarea></label>
         <label class="admin-checkbox-label"><input name="active" type="checkbox" checked> إظهار المنتج في صفحة المنتجات</label>
         <label class="admin-field-wide">صور المنتج
           <input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
@@ -261,7 +264,7 @@
         </label>
         <div class="admin-field-wide admin-image-preview-grid" data-product-image-preview aria-live="polite"></div>
       </div>
-      <p class="admin-form-hint">اترك السعر فارغًا لإظهار عبارة «السعر عند الاستفسار». الصور تُرفع إلى Cloudinary وتُحفظ روابطها في Firestore.</p>
+      <p class="admin-form-hint">اترك السعر فارغًا لإظهار «السعر عند التواصل». أضف الموديل والمواصفات لتظهر بوضوح في نافذة تفاصيل المنتج. الصور تُرفع إلى Cloudinary.</p>
       <div class="admin-dialog-actions"><button class="admin-button-primary" type="submit">حفظ المنتج</button><button class="admin-button-quiet" type="button" data-product-close>إلغاء</button></div>
     </form>
   </dialog>
