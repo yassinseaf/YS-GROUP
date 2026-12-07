@@ -291,7 +291,7 @@
       footer.className = "product-footer";
       const price = document.createElement("span");
       price.className = "price-prompt";
-      price.textContent = product.price || "السعر عند الاستفسار";
+      price.textContent = product.price || "السعر عند التواصل";
       const addButton = document.createElement("button");
       addButton.className = "add-button";
       addButton.type = "button";
