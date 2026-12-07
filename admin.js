@@ -562,6 +562,47 @@
 
   function bindEvents() {
     wireHistoryControls();
+
+    // Bind share controls first so unrelated admin handlers cannot prevent them.
+    const shareImageInput = settingsForm.elements.shareImageUpload;
+    shareImageInput.addEventListener("change", async () => {
+      const file = shareImageInput.files && shareImageInput.files[0];
+      if (!file) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showFeedback("اختر صورة بصيغة JPG أو PNG أو WEBP.", true);
+        shareImageInput.value = "";
+        return;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        showFeedback("حجم صورة المعاينة يجب ألا يتجاوز 8 ميجابايت.", true);
+        shareImageInput.value = "";
+        return;
+      }
+      shareImageInput.disabled = true;
+      showFeedback("جارٍ رفع صورة معاينة واتساب إلى Cloudinary...", false);
+      try {
+        const url = await uploadProductImage(file);
+        settingsForm.elements.shareImageUrl.value = url;
+        settingsForm.elements.shareVersion.value = String(Date.now());
+        showFeedback("تم رفع الصورة بنجاح. اضغط «حفظ الإعدادات» لحفظها، ثم انسخ رابط المشاركة الجديد.", false);
+      } catch (error) {
+        console.error("WhatsApp share image upload failed.", error);
+        showFeedback(firebaseMessage(error), true);
+      } finally {
+        shareImageInput.disabled = false;
+        shareImageInput.value = "";
+      }
+    });
+
+    document.querySelectorAll("[data-copy-share-link]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const version = String(state.settings.shareVersion || settingsForm.elements.shareVersion.value || Date.now());
+        const page = button.dataset.copyShareLink === "products" ? "/products.html" : "/";
+        const link = `${window.location.origin}${page}?share=${encodeURIComponent(version)}`;
+        window.prompt("انسخ رابط المشاركة الجديد والصقه في واتساب:", link);
+        showFeedback("تم تجهيز رابط المشاركة الجديد. انسخه من النافذة والصقه في واتساب.", false);
+      });
+    });
     tabs.forEach((tab) => tab.addEventListener("click", () => openTab(tab.dataset.adminTab)));
     document.querySelectorAll("[data-open-tab]").forEach((button) => {
       button.addEventListener("click", () => openTab(button.dataset.openTab));
@@ -843,8 +884,7 @@
     });
     [
       ["logoUpload", "logoUrl", "الشعار"],
-      ["faviconUpload", "faviconUrl", "أيقونة التبويب"],
-      ["shareImageUpload", "shareImageUrl", "صورة المشاركة"]
+      ["faviconUpload", "faviconUrl", "أيقونة التبويب"]
     ].forEach(([fileField, urlField, label]) => {
       const input = settingsForm.elements[fileField];
       input.addEventListener("change", async () => {
@@ -863,23 +903,6 @@
         } finally {
           input.disabled = false;
           input.value = "";
-        }
-      });
-    });
-    document.querySelectorAll("[data-copy-share-link]").forEach((button) => {
-      button.addEventListener("click", async () => {
-        const version = settingsForm.elements.shareVersion.value || state.settings.shareVersion;
-        if (!version) {
-          showFeedback("احفظ إعدادات المشاركة أولًا لإنشاء رابط محدث.", true);
-          return;
-        }
-        const page = button.dataset.copyShareLink === "products" ? "/products.html" : "/";
-        const link = `${window.location.origin}${page}?share=${encodeURIComponent(version)}`;
-        try {
-          await navigator.clipboard.writeText(link);
-          showFeedback("تم نسخ رابط المشاركة الجديد. استخدمه عند الإرسال على واتساب.", false);
-        } catch (_) {
-          window.prompt("انسخ رابط المشاركة الجديد:", link);
         }
       });
     });
