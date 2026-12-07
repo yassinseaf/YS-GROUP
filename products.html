@@ -103,10 +103,16 @@
                 <button class="filter-button" type="button" data-filter="counters" aria-pressed="false">ماكينات عدّ النقود <span>01</span></button>
               </div>
             </div>
-            <div class="filter-block price-note">
+            <div class="filter-block price-note" data-price-filter>
               <h3>نطاق السعر</h3>
-              <p>الأسعار غير معروضة لعدم توفر قائمة أسعار مؤكدة.</p>
-              <span class="price-line" aria-hidden="true"></span>
+              <p class="price-range-values"><span data-price-min-label>—</span><span data-price-max-label>—</span></p>
+              <label class="price-range-control">أقل سعر
+                <input type="range" data-price-min min="0" max="100" value="0" step="1" disabled>
+              </label>
+              <label class="price-range-control">أعلى سعر
+                <input type="range" data-price-max min="0" max="100" value="100" step="1" disabled>
+              </label>
+              <p class="price-range-hint" data-price-hint>أضف أسعارًا رقمية للمنتجات لتفعيل التصفية.</p>
             </div>
             <div class="filter-block favorite-filter">
               <h3>قائمتك</h3>
