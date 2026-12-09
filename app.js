@@ -438,270 +438,7 @@
 
   const productGrid = document.querySelector("[data-product-grid]");
   if (!productGrid) {
-    window.addEventListener("ysgroup:data-updated", (event) => {
-      const next = ensureCoreCategories(event.detail);
-      if (!next) return;
-      siteData = next;
-      applyPublicSettings(next);
-      renderHomeCategories(next);
-      renderCatalogCategories(next);
-    });
-    return;
-  }
-
-  let productCards = renderedProductCards;
-  let productsById = new Map((siteData && siteData.products ? siteData.products : []).map((product) => [product.id, product]));
-  const searchInput = document.querySelector("[data-search]");
-  const sortSelect = document.querySelector("[data-sort]");
-  const priceMinInput = document.querySelector("[data-price-min]");
-  const priceMaxInput = document.querySelector("[data-price-max]");
-  const priceRangeFill = document.querySelector("[data-price-range-fill]");
-  const priceMinLabel = document.querySelector("[data-price-min-label]");
-  const priceMaxLabel = document.querySelector("[data-price-max-label]");
-  const priceHint = document.querySelector("[data-price-hint]");
-  const resultCount = document.querySelector("[data-result-count]");
-  const emptyState = document.querySelector("[data-empty-state]");
-  const inquiryPanel = document.querySelector("[data-inquiry-panel]");
-  const inquiryList = document.querySelector("[data-inquiry-list]");
-  const inquiryEmpty = document.querySelector("[data-inquiry-empty]");
-  const copyFallback = document.querySelector("[data-copy-fallback]");
-  let categoryFilters = Array.from(document.querySelectorAll("[data-filter]"));
-  const viewButtons = Array.from(document.querySelectorAll("[data-view]"));
-  const favoriteFilter = document.querySelector("[data-show-favorites]");
-  let categoryNames = new Map((siteData ? siteData.categories : []).map((category) => [category.id, category.name]));
-  function resolveCategoryFilter(value, categories) {
-    const category = categories.find((item) => item.id === value);
-    if (category) return category.active ? category.id : "all";
-    const type = value === "safes" ? "safe" : value === "counters" ? "counter" : "";
-    const matchingCategory = categories.find((item) => item.active && item.type === type);
-    return matchingCategory ? matchingCategory.id : "all";
-  }
-
-  let validProductKeys = new Set(productCards.map((card) => `product:${card.dataset.productId}`));
-  let favorites = loadSet("ys-group-favorites", validProductKeys);
-  let inquiryItems = loadSet("ys-group-inquiry", validProductKeys);
-
-  let activeCategory = resolveCategoryFilter(
-    new URLSearchParams(window.location.search).get("category") || "all",
-    siteData ? siteData.categories : []
-  );
-  let favoritesOnly = false;
-  let searchTerm = "";
-  let priceBounds = { min: 0, max: 0, available: false };
-  let selectedPriceMin = 0;
-  let selectedPriceMax = 0;
-  function numericPrice(value) {
-    const normalized = String(value || "").replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
-    const match = normalized.replace(/,/g, "").match(/\d+(?:\.\d+)?/);
-    return match ? Number(match[0]) : null;
-  }
-
-  function configurePriceFilter() {
-    const applicableCards = productCards.filter(card =>
-      activeCategory === "all" || (activeCategory.startsWith("type:") ? card.dataset.categoryType === activeCategory.slice(5) : card.dataset.category === activeCategory)
-    );
-    const values = applicableCards.map(card => numericPrice(card.dataset.price))
-      .filter(value => value !== null && Number.isFinite(value));
-    priceBounds.available = values.length > 0;
-    priceBounds.min = values.length ? Math.min(...values) : 0;
-    priceBounds.max = values.length ? Math.max(...values) : 0;
-    selectedPriceMin = priceBounds.min;
-    selectedPriceMax = priceBounds.max;
-    if (priceMinInput && priceMaxInput) {
-      [priceMinInput, priceMaxInput].forEach(input => {
-        input.min = String(priceBounds.min);
-        input.max = String(priceBounds.max || priceBounds.min);
-        input.step = "any";
-        input.disabled = !priceBounds.available || priceBounds.min === priceBounds.max;
-      });
-      priceMinInput.value = String(priceBounds.min);
-      priceMaxInput.value = String(priceBounds.max);
-    }
-    if (priceHint) priceHint.textContent = !priceBounds.available
-      ? "لا توجد أسعار رقمية ضمن الفئة المختارة حاليًا."
-      : priceBounds.min === priceBounds.max
-        ? "السعر في الفئة المختارة ثابت عند قيمة واحدة."
-        : "يتحدّث النطاق حسب الفئة المختارة؛ حرّك المقبضين للتصفية.";
-    updatePriceLabels();
-  }
-
-  function formatPrice(value) {
-    return new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }).format(value) + " ج.م";
-  }
-
-  function updatePriceLabels() {
-    if (priceMinLabel) priceMinLabel.textContent = priceBounds.available ? formatPrice(selectedPriceMin) : "غير متاح";
-    if (priceMaxLabel) priceMaxLabel.textContent = priceBounds.available ? formatPrice(selectedPriceMax) : "غير متاح";
-    if (priceRangeFill) {
-      const range = priceBounds.max - priceBounds.min;
-      const minimumPosition = range > 0 ? (selectedPriceMin - priceBounds.min) / range * 100 : 0;
-      const maximumPosition = range > 0 ? (selectedPriceMax - priceBounds.min) / range * 100 : 0;
-      priceRangeFill.style.left = `${minimumPosition}%`;
-      priceRangeFill.style.width = `${Math.max(0, maximumPosition - minimumPosition)}%`;
-    }
-  }
-
-  function loadSet(key, allowedItems) {
-    let storedValue;
-    try {
-      storedValue = window.localStorage.getItem(key);
-    } catch (error) {
-      showToast("تعذّر الوصول إلى التخزين المحلي في هذا المتصفح.");
-      return new Set();
-    }
-    if (!storedValue) return new Set();
-    try {
-      const value = JSON.parse(storedValue);
-      if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
-        const validItems = value.filter((item) => allowedItems.has(item));
-        if (validItems.length !== value.length) {
-          try { window.localStorage.setItem(key, JSON.stringify(validItems)); } catch (error) {
-            showToast("تعذّر تحديث بيانات القوائم المحفوظة.");
-          }
-        }
-        return new Set(validItems);
-      }
-    } catch (error) {
-      // Invalid local data is discarded below.
-    }
-    try { window.localStorage.removeItem(key); } catch (error) {
-      showToast("تعذّر إصلاح بيانات القوائم المحفوظة.");
-    }
-    return new Set();
-  }
-
-  function saveSet(key, value) {
-    try { window.localStorage.setItem(key, JSON.stringify(Array.from(value))); }
-    catch (error) { showToast("تعذّر حفظ التغييرات في التخزين المحلي."); }
-  }
-
-  function productName(key) {
-    const product = productsById.get(key.replace(/^product:/, ""));
-    return product ? product.name : "منتج غير متاح";
-  }
-
-  function updateCounts() {
-    document.querySelectorAll("[data-favorite-count]").forEach((element) => {
-      element.textContent = String(favorites.size);
-    });
-    document.querySelectorAll("[data-inquiry-count]").forEach((element) => {
-      element.textContent = String(inquiryItems.size);
-    });
-  }
-
-  function updateCardButtons() {
-    productCards.forEach((card) => {
-      const key = `product:${card.dataset.productId}`;
-      const favoriteButton = card.querySelector("[data-favorite]");
-      const addButton = card.querySelector("[data-add-product]");
-      const isFavorite = favorites.has(key);
-      const isSelected = inquiryItems.has(key);
-      if (favoriteButton) {
-        favoriteButton.setAttribute("aria-pressed", String(isFavorite));
-        favoriteButton.setAttribute("aria-label", `${isFavorite ? "إزالة" : "إضافة"} ${productName(key)} ${isFavorite ? "من" : "إلى"} المفضلة`);
-        favoriteButton.querySelector("span").textContent = isFavorite ? "♥" : "♡";
-      }
-      if (addButton) {
-        addButton.setAttribute("aria-pressed", String(isSelected));
-        addButton.textContent = "التفاصيل";
-      }
-    });
-  }
-
-  function updateInquiryPanel() {
-    updateCounts();
-    if (inquiryList) {
-      inquiryList.replaceChildren();
-      inquiryItems.forEach((key) => {
-        const chip = document.createElement("li");
-        chip.textContent = productName(key);
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.dataset.removeInquiryProduct = key;
-        remove.setAttribute("aria-label", `إزالة ${productName(key)} من الاستفسار`);
-        remove.textContent = "إزالة";
-        chip.append(remove);
-        inquiryList.append(chip);
-      });
-    }
-    if (inquiryEmpty) inquiryEmpty.hidden = inquiryItems.size > 0;
-    const sendButton = document.querySelector("[data-send-inquiry]");
-    if (sendButton) sendButton.disabled = inquiryItems.size === 0;
-  }
-
-  function updateFilters() {
-    categoryFilters.forEach((button) => {
-      const selected = button.dataset.filter === activeCategory;
-      button.classList.toggle("is-selected", selected);
-      button.setAttribute("aria-pressed", String(selected));
-    });
-    if (favoriteFilter) {
-      favoriteFilter.setAttribute("aria-pressed", String(favoritesOnly));
-      favoriteFilter.classList.toggle("is-selected", favoritesOnly);
-    }
-  }
-
-  function renderProducts() {
-    const sortMode = sortSelect ? sortSelect.value : "default";
-    const priceRangeChanged = priceBounds.available
-      && (selectedPriceMin > priceBounds.min || selectedPriceMax < priceBounds.max);
-    const visibleCards = productCards.filter((card) => {
-      const key = `product:${card.dataset.productId}`;
-      const matchesCategory = activeCategory === "all" || (activeCategory.startsWith("type:") ? card.dataset.categoryType === activeCategory.slice(5) : card.dataset.category === activeCategory);
-      const matchesSearch = card.dataset.name.toLocaleLowerCase("ar").includes(searchTerm);
-      const matchesFavorites = !favoritesOnly || favorites.has(key);
-      const price = numericPrice(card.dataset.price);
-      const matchesPrice = !priceRangeChanged || (
-        price !== null && price >= selectedPriceMin && price <= selectedPriceMax
-      );
-      return matchesCategory && matchesSearch && matchesFavorites && matchesPrice;
-    });
-    if (sortMode === "name-asc") visibleCards.sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, "ar"));
-    else if (sortMode === "name-desc") visibleCards.sort((a, b) => b.dataset.name.localeCompare(a.dataset.name, "ar"));
-    visibleCards.forEach((card) => productGrid.append(card));
-    productCards.forEach((card) => { card.hidden = !visibleCards.includes(card); });
-    resultCount.textContent = visibleCards.length === 0 ? "لا توجد منتجات مطابقة" : `يتم عرض ${visibleCards.length} منتجات`;
-    productGrid.hidden = visibleCards.length === 0;
-    emptyState.hidden = visibleCards.length !== 0;
-    updateFilters();
-    updateCardButtons();
-    updateInquiryPanel();
-  }
-
-  function bindCategoryFilterButtons() {
-    categoryFilters = Array.from(document.querySelectorAll("[data-filter]"));
-    categoryFilters.forEach((button) => button.addEventListener("click", () => {
-      activeCategory = button.dataset.filter;
-      favoritesOnly = false;
-      searchTerm = "";
-      if (searchInput) searchInput.value = "";
-      configurePriceFilter();
-      renderProducts();
-    }));
-  }
-
-  window.addEventListener("ysgroup:data-updated", (event) => {
-    const next = ensureCoreCategories(event.detail);
-    if (!next) return;
-    siteData = next;
-    applyPublicSettings(next);
-    renderHomeCategories(next);
-    renderCatalogCategories(next);
-    const nextCards = renderLiveProductCards(next);
-    renderedProductCards = nextCards;
-    productCards = nextCards;
-    productsById = new Map((next.products || []).map((product) => [product.id, product]));
-    categoryNames = new Map((next.categories || []).map((category) => [category.id, category.name]));
-    validProductKeys = new Set(productCards.map((card) => `product:${card.dataset.productId}`));
-    favorites = new Set(Array.from(favorites).filter((key) => validProductKeys.has(key)));
-    inquiryItems = new Set(Array.from(inquiryItems).filter((key) => validProductKeys.has(key)));
-    const stepMain = document.querySelector("[data-step-main]");
-  const stepSub = document.querySelector("[data-step-sub]");
-  const mainChoiceList = document.querySelector("[data-main-category-list]");
-  const subChoiceList = document.querySelector("[data-subcategory-list]");
-  const productsArea = document.querySelector("[data-catalog-products]");
-  const subHeading = document.querySelector("[data-subcategory-heading]");
-  const stepBack = document.querySelector("[data-step-back]");
+    let selectedMainType = "";
 
   function makeStepChoice(label, detail, value) {
     const button = document.createElement("button");
@@ -732,6 +469,7 @@
 
   function renderSubcategoryChoices(type, selectedId = "") {
     if (!subChoiceList) return;
+    selectedMainType = type;
     const rootId = type === "counter" ? "counters" : "safes";
     const categories = (siteData.categories || []).filter((category) => category.active && category.type === type && category.id !== rootId);
     subChoiceList.replaceChildren();
@@ -748,15 +486,19 @@
     if (subHeading) subHeading.textContent = type === "counter" ? "اختار نوع الماكينة" : "اختار نوع الخزنة";
     if (stepMain) stepMain.hidden = true;
     if (stepSub) stepSub.hidden = false;
-    if (productsArea) productsArea.hidden = !selectedId;
-    if (selectedId) {
+    if (productsArea) productsArea.hidden = !selectedId || selectedId === rootId;
+    if (selectedId && selectedId !== rootId) {
       activeCategory = selectedId;
       configurePriceFilter();
       renderProducts();
+    } else if (!selectedId) {
+      activeCategory = "all";
     }
   }
 
   function renderMainChoices() {
+    selectedMainType = "";
+    activeCategory = "all";
     if (stepMain) stepMain.hidden = false;
     if (stepSub) stepSub.hidden = true;
     if (productsArea) productsArea.hidden = true;
@@ -785,23 +527,46 @@
   if (stepBack) stepBack.addEventListener("click", renderMainChoices);
 
   function refreshCatalogStepper() {
+    if (selectedMainType) {
+      const currentId = activeCategory === "all" ? "" : activeCategory;
+      renderSubcategoryChoices(selectedMainType, currentId);
+      if (productsArea) productsArea.hidden = !currentId || currentId === (selectedMainType === "counter" ? "counters" : "safes");
+      return;
+    }
     const requested = new URLSearchParams(window.location.search).get("category") || "";
     const requestedCategory = (siteData.categories || []).find((category) => category.id === requested && category.active);
     if (requestedCategory && (requestedCategory.type === "counter" || requestedCategory.type === "safe")) {
       renderSubcategoryChoices(requestedCategory.type, requestedCategory.id);
-      if (requestedCategory.id === (requestedCategory.type === "counter" ? "counters" : "safes")) {
-        if (productsArea) productsArea.hidden = true;
-      }
     } else {
       renderMainChoices();
     }
   }
 
-  bindCategoryFilterButtons();
-    activeCategory = resolveCategoryFilter(activeCategory, next.categories || []);
+  window.addEventListener("ysgroup:data-updated", (event) => {
+    const next = ensureCoreCategories(event.detail);
+    if (!next) return;
+    siteData = next;
+    applyPublicSettings(next);
+    renderHomeCategories(next);
+    renderHomeShowcase(next);
+    renderHomeReviews(next);
+    renderCatalogCategories(next);
+    const nextCards = renderLiveProductCards(next);
+    renderedProductCards = nextCards;
+    productCards = nextCards;
+    productsById = new Map((next.products || []).map((product) => [product.id, product]));
+    categoryNames = new Map((next.categories || []).map((category) => [category.id, category.name]));
+    validProductKeys = new Set(productCards.map((card) => `product:${card.dataset.productId}`));
+    favorites = new Set(Array.from(favorites).filter((key) => validProductKeys.has(key)));
+    inquiryItems = new Set(Array.from(inquiryItems).filter((key) => validProductKeys.has(key)));
+    bindCategoryFilterButtons();
+    if (!selectedMainType) activeCategory = resolveCategoryFilter(activeCategory, next.categories || []);
+    refreshCatalogStepper();
     configurePriceFilter();
     renderProducts();
   });
+
+  bindCategoryFilterButtons();
 
   function toggleFavorite(key) {
     if (favorites.has(key)) {
