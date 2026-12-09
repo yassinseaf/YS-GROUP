@@ -649,7 +649,7 @@
       && (selectedPriceMin > priceBounds.min || selectedPriceMax < priceBounds.max);
     const visibleCards = productCards.filter((card) => {
       const key = `product:${card.dataset.productId}`;
-      const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
+      const matchesCategory = activeCategory === "all" || (activeCategory.startsWith("type:") ? card.dataset.categoryType === activeCategory.slice(5) : card.dataset.category === activeCategory);
       const matchesSearch = card.dataset.name.toLocaleLowerCase("ar").includes(searchTerm);
       const matchesFavorites = !favoritesOnly || favorites.has(key);
       const price = numericPrice(card.dataset.price);
@@ -917,6 +917,7 @@
 
   const initialFilter = categoryFilters.find((button) => button.dataset.filter === activeCategory);
   if (!initialFilter) activeCategory = "all";
+  refreshCatalogStepper();
   configurePriceFilter();
   updateFilters();
   renderProducts();
