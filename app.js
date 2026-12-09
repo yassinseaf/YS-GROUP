@@ -135,7 +135,7 @@
     if (!grid || !data) return;
     const templates = new Map(Array.from(grid.querySelectorAll("[data-category-id]"))
       .map((card) => [card.dataset.categoryId, card.cloneNode(true)]));
-    const categories = data.categories.filter((category) => category.active);
+    const categories = data.categories.filter((category) => category.active && (category.id === "safes" || category.id === "counters"));
     const cards = categories.map((category, index) => {
       const templateId = category.type === "counter" ? "counters" : "safes";
       const template = templates.get(category.id) || templates.get(templateId);
@@ -217,6 +217,7 @@
       card.className = "product-card live-product-card";
       card.dataset.productId = product.id;
       card.dataset.category = product.categoryId;
+      card.dataset.categoryType = category.type;
       card.dataset.name = product.name;
       card.dataset.price = product.price || "";
 
@@ -306,8 +307,73 @@
     return Array.from(grid.querySelectorAll("[data-product-id]"));
   }
 
+  function renderHomeShowcase(data) {
+    const grid = document.querySelector("[data-home-products-grid]");
+    if (!grid || !data) return;
+    const categories = new Map((data.categories || []).map((category) => [category.id, category]));
+    const products = (data.products || []).filter((product) => product.active && categories.get(product.categoryId)?.active);
+    grid.replaceChildren();
+    products.slice(0, 4).forEach((product, index) => {
+      const category = categories.get(product.categoryId);
+      const link = document.createElement("a");
+      link.className = "home-product-card reveal-on-scroll";
+      link.href = `products.html?category=${encodeURIComponent(product.categoryId)}`;
+      const imageWrap = document.createElement("div");
+      imageWrap.className = "home-product-image";
+      const image = document.createElement("img");
+      const urls = Array.isArray(product.imageUrls) ? product.imageUrls : [];
+      image.src = urls[0] || "logo/ys-group-mark.png";
+      image.alt = product.name;
+      image.loading = index < 2 ? "eager" : "lazy";
+      imageWrap.append(image);
+      const info = document.createElement("div");
+      info.className = "home-product-info";
+      const type = document.createElement("span");
+      type.textContent = category.name;
+      const title = document.createElement("h3");
+      title.textContent = product.name;
+      const price = document.createElement("strong");
+      price.textContent = product.price || "السعر عند الاستفسار";
+      info.append(type, title, price);
+      link.append(imageWrap, info);
+      grid.append(link);
+    });
+    const heroImage = document.querySelector("[data-home-hero-image]");
+    const heroName = document.querySelector("[data-home-hero-name]");
+    const first = products.find((product) => Array.isArray(product.imageUrls) && product.imageUrls.length);
+    if (heroImage && first) {
+      heroImage.src = first.imageUrls[0];
+      heroImage.alt = first.name;
+      if (heroName) heroName.textContent = first.name;
+    }
+  }
+
+  function renderHomeReviews(data) {
+    const section = document.querySelector("[data-home-reviews]");
+    const grid = document.querySelector("[data-home-reviews-grid]");
+    const reviews = Array.isArray(data && data.reviews) ? data.reviews.filter((review) => review && review.active && review.text) : [];
+    if (!section || !grid || !reviews.length) return;
+    grid.replaceChildren();
+    reviews.slice(0, 6).forEach((review) => {
+      const card = document.createElement("article");
+      card.className = "home-review-card";
+      const stars = document.createElement("span");
+      stars.className = "home-review-stars";
+      stars.textContent = "★".repeat(Math.max(1, Math.min(5, Number(review.rating) || 5)));
+      const quote = document.createElement("p");
+      quote.textContent = review.text;
+      const author = document.createElement("strong");
+      author.textContent = review.name || "عميل";
+      card.append(stars, quote, author);
+      grid.append(card);
+    });
+    section.hidden = false;
+  }
+
   applyPublicSettings(siteData);
   renderHomeCategories(siteData);
+  renderHomeShowcase(siteData);
+  renderHomeReviews(siteData);
   renderCatalogCategories(siteData);
   let renderedProductCards = renderLiveProductCards(siteData);
 
@@ -416,7 +482,7 @@
 
   function configurePriceFilter() {
     const applicableCards = productCards.filter(card =>
-      activeCategory === "all" || card.dataset.category === activeCategory
+      activeCategory === "all" || (activeCategory.startsWith("type:") ? card.dataset.categoryType === activeCategory.slice(5) : card.dataset.category === activeCategory)
     );
     const values = applicableCards.map(card => numericPrice(card.dataset.price))
       .filter(value => value !== null && Number.isFinite(value));
@@ -565,7 +631,7 @@
       && (selectedPriceMin > priceBounds.min || selectedPriceMax < priceBounds.max);
     const visibleCards = productCards.filter((card) => {
       const key = `product:${card.dataset.productId}`;
-      const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
+      const matchesCategory = activeCategory === "all" || (activeCategory.startsWith("type:") ? card.dataset.categoryType === activeCategory.slice(5) : card.dataset.category === activeCategory);
       const matchesSearch = card.dataset.name.toLocaleLowerCase("ar").includes(searchTerm);
       const matchesFavorites = !favoritesOnly || favorites.has(key);
       const price = numericPrice(card.dataset.price);
@@ -613,7 +679,109 @@
     validProductKeys = new Set(productCards.map((card) => `product:${card.dataset.productId}`));
     favorites = new Set(Array.from(favorites).filter((key) => validProductKeys.has(key)));
     inquiryItems = new Set(Array.from(inquiryItems).filter((key) => validProductKeys.has(key)));
-    bindCategoryFilterButtons();
+    const stepMain = document.querySelector("[data-step-main]");
+  const stepSub = document.querySelector("[data-step-sub]");
+  const mainChoiceList = document.querySelector("[data-main-category-list]");
+  const subChoiceList = document.querySelector("[data-subcategory-list]");
+  const productsArea = document.querySelector("[data-catalog-products]");
+  const subHeading = document.querySelector("[data-subcategory-heading]");
+  const stepBack = document.querySelector("[data-step-back]");
+
+  function makeStepChoice(label, detail, value) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "catalog-sub-choice";
+    button.dataset.stepCategory = value;
+    const title = document.createElement("strong");
+    title.textContent = label;
+    button.append(title);
+    if (detail) {
+      const caption = document.createElement("span");
+      caption.textContent = detail;
+      button.append(caption);
+    }
+    return button;
+  }
+
+  function showCatalogProducts(categoryValue) {
+    activeCategory = categoryValue;
+    favoritesOnly = false;
+    searchTerm = "";
+    if (searchInput) searchInput.value = "";
+    if (productsArea) productsArea.hidden = false;
+    configurePriceFilter();
+    renderProducts();
+    if (productsArea) productsArea.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderSubcategoryChoices(type, selectedId = "") {
+    if (!subChoiceList) return;
+    const rootId = type === "counter" ? "counters" : "safes";
+    const categories = (siteData.categories || []).filter((category) => category.active && category.type === type && category.id !== rootId);
+    subChoiceList.replaceChildren();
+    categories.forEach((category) => {
+      const count = (siteData.products || []).filter((product) => product.active && product.categoryId === category.id).length;
+      const button = makeStepChoice(category.name, count ? `${count} موديل` : "استكشف القسم", category.id);
+      if (selectedId === category.id) button.classList.add("is-selected");
+      subChoiceList.append(button);
+    });
+    const allLabel = type === "counter" ? "كل ماكينات العد" : "كل الخزن";
+    const allButton = makeStepChoice(allLabel, "عرض كل الموديلات", `type:${type}`);
+    if (!categories.length || selectedId === `type:${type}`) allButton.classList.add("is-selected");
+    subChoiceList.append(allButton);
+    if (subHeading) subHeading.textContent = type === "counter" ? "اختار نوع الماكينة" : "اختار نوع الخزنة";
+    if (stepMain) stepMain.hidden = true;
+    if (stepSub) stepSub.hidden = false;
+    if (productsArea) productsArea.hidden = !selectedId;
+    if (selectedId) {
+      activeCategory = selectedId;
+      configurePriceFilter();
+      renderProducts();
+    }
+  }
+
+  function renderMainChoices() {
+    if (stepMain) stepMain.hidden = false;
+    if (stepSub) stepSub.hidden = true;
+    if (productsArea) productsArea.hidden = true;
+    if (mainChoiceList) {
+      mainChoiceList.querySelectorAll("[data-main-category]").forEach((button) => {
+        const type = button.dataset.mainCategory;
+        const categories = (siteData.categories || []).filter((category) => category.active && category.type === type);
+        const total = (siteData.products || []).filter((product) => product.active && categories.some((category) => category.id === product.categoryId)).length;
+        const caption = button.querySelector("span:last-child");
+        if (caption) caption.textContent = total ? `${total} موديل متاح` : "استكشف القسم";
+      });
+    }
+  }
+
+  if (mainChoiceList) mainChoiceList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-main-category]");
+    if (!button) return;
+    renderSubcategoryChoices(button.dataset.mainCategory);
+  });
+  if (subChoiceList) subChoiceList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-step-category]");
+    if (!button) return;
+    button.parentElement.querySelectorAll("button").forEach((item) => item.classList.toggle("is-selected", item === button));
+    showCatalogProducts(button.dataset.stepCategory);
+  });
+  if (stepBack) stepBack.addEventListener("click", renderMainChoices);
+
+  function refreshCatalogStepper() {
+    const requested = new URLSearchParams(window.location.search).get("category") || "";
+    const requestedCategory = (siteData.categories || []).find((category) => category.id === requested && category.active);
+    if (requestedCategory && (requestedCategory.type === "counter" || requestedCategory.type === "safe")) {
+      renderSubcategoryChoices(requestedCategory.type, requestedCategory.id);
+      if (requestedCategory.id === (requestedCategory.type === "counter" ? "counters" : "safes")) {
+        if (productsArea) productsArea.hidden = true;
+      }
+    } else {
+      renderMainChoices();
+    }
+  }
+
+  bindCategoryFilterButtons();
     activeCategory = resolveCategoryFilter(activeCategory, next.categories || []);
     configurePriceFilter();
     renderProducts();
@@ -717,6 +885,7 @@
 
   const initialFilter = categoryFilters.find((button) => button.dataset.filter === activeCategory);
   if (!initialFilter) activeCategory = "all";
+  refreshCatalogStepper();
   configurePriceFilter();
   updateFilters();
   renderProducts();
