@@ -21,7 +21,7 @@
         catalogTitleMain: "منتجاتنا،",
         catalogTitleAccent: "ببساطة.",
         catalogDescription:
-          "استكشف المنتجات وافتح تفاصيلها، ثم أرسل طلب الشراء مباشرة إلى الشركة عبر واتساب.",
+          "استكشف كتالوج YS GROUP، تعرّف على الموديلات والمواصفات والأسعار، وتواصل معنا للاستفسار.",
         footerNote: "معلومات المنتجات والأسعار تُؤكَّد عند الاستفسار من الشركة."
       },
       settings: {
@@ -35,7 +35,7 @@
         logoUrl: "",
         faviconUrl: "",
         shareImageUrl: "",
-        loaderBackground: "#071f2b",
+        loaderBackground: "#080808",
         social: {
           whatsapp: "",
           facebook: "",
