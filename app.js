@@ -105,8 +105,22 @@
     if (settings.loaderBackground && /^#[0-9a-f]{6}$/i.test(settings.loaderBackground)) document.documentElement.style.setProperty("--ys-loader-bg", settings.loaderBackground);
     const loader = document.getElementById("ys-loader");
     if (loader && settings.loaderBackground && /^#[0-9a-f]{6}$/i.test(settings.loaderBackground)) loader.style.background = settings.loaderBackground;
+    const compactHomeCopy = {
+      heroEyebrow: "الخزن وماكينات عدّ النقود",
+      heroTitleMain: "حلول عملية",
+      heroTitleAccent: "لأعمالك اليومية.",
+      heroDescription: "استكشف المنتجات والموديلات بسهولة.",
+      categoriesEyebrow: "الأقسام",
+      categoriesTitleMain: "اختار القسم",
+      categoriesTitleAccent: "وشوف المنتجات.",
+      categoriesDescription: "خزن وماكينات عدّ النقود.",
+      aboutEyebrow: "عن الشركة",
+      aboutTitle: "YS GROUP",
+      aboutDescription: "خزن وماكينات عدّ النقود. استكشف الموديلات وتواصل معنا لأي استفسار."
+    };
     document.querySelectorAll("[data-site-content]").forEach((element) => {
-      const value = data.content[element.dataset.siteContent];
+      const key = element.dataset.siteContent;
+      const value = compactHomeCopy[key] || data.content[key];
       if (typeof value === "string") element.textContent = value;
     });
 
@@ -312,6 +326,8 @@
     if (!grid || !data) return;
     const categories = new Map((data.categories || []).map((category) => [category.id, category]));
     const products = (data.products || []).filter((product) => product.active && categories.get(product.categoryId)?.active);
+    const section = document.querySelector("#featured");
+    if (section) section.hidden = products.length === 0;
     grid.replaceChildren();
     products.slice(0, 4).forEach((product, index) => {
       const category = categories.get(product.categoryId);
