@@ -521,7 +521,7 @@
       }
       if (addButton) {
         addButton.setAttribute("aria-pressed", String(isSelected));
-        addButton.textContent = "شراء";
+        addButton.textContent = "التفاصيل";
       }
     });
   }
