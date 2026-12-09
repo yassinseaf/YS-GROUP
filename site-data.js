@@ -8,7 +8,7 @@
         heroTitleMain: "أمانٌ يُطمئنك،",
         heroTitleAccent: "ودقّةٌ تدعم أعمالك.",
         heroDescription:
-          "تعرّف على منتجات YS GROUP في مجال الخزن وماكينات عدّ النقود، واختر الفئة المناسبة لاحتياجاتك.",
+          "استكشف المنتجات والموديلات بسهولة.",
         categoriesEyebrow: "مجالاتنا",
         categoriesTitleMain: "حلول أساسية،",
         categoriesTitleAccent: "بكل وضوح.",
@@ -16,7 +16,7 @@
         aboutEyebrow: "عن YS GROUP",
         aboutTitle: "تركيز على ما يهمّ أعمالك.",
         aboutDescription:
-          "YS GROUP شركة تعمل في مجال الخزن وماكينات عدّ النقود. صُممت هذه الصفحة لتعرّفك على مجالاتنا وتسهّل استكشاف المنتجات المتاحة.",
+          "خزن وماكينات عدّ النقود. استكشف الموديلات وتواصل معنا لأي استفسار.",
         catalogEyebrow: "مجموعة YS GROUP",
         catalogTitleMain: "منتجاتنا،",
         catalogTitleAccent: "ببساطة.",
