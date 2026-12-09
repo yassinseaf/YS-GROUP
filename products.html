@@ -69,37 +69,33 @@
 
     <section class="catalog-section">
       <div class="container">
-        <div class="catalog-tools">
-          <label class="search-field">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-            <input type="search" data-search placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج" autocomplete="off">
-          </label>
-          <div class="tool-group">
-            <label class="sort-field">ترتيب حسب
-              <select data-sort aria-label="ترتيب المنتجات">
-                <option value="default">الترتيب الافتراضي</option>
-                <option value="name-asc">الاسم: أ إلى ي</option>
-                <option value="name-desc">الاسم: ي إلى أ</option>
-              </select>
-            </label>
-            <div class="view-switch" role="group" aria-label="طريقة عرض المنتجات">
-              <button type="button" data-view="grid" aria-label="عرض شبكي" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
-              <button type="button" data-view="list" aria-label="عرض قائمة" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12M9 12h12M9 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg></button>
+        <div class="catalog-stepper" data-catalog-stepper>
+          <section class="catalog-step-panel" data-step-main>
+            <span class="catalog-step-number">01</span>
+            <h2>اختار القسم</h2>
+            <div class="catalog-main-choices" data-main-category-list>
+              <button type="button" class="catalog-choice-card" data-main-category="safe"><span class="catalog-choice-icon">▣</span><strong>الخزن</strong><span>استكشف الخزن</span></button>
+              <button type="button" class="catalog-choice-card" data-main-category="counter"><span class="catalog-choice-icon">▤</span><strong>ماكينات عدّ النقود</strong><span>استكشف الماكينات</span></button>
             </div>
-          </div>
+          </section>
+          <section class="catalog-step-panel" data-step-sub hidden>
+            <div class="catalog-step-heading">
+              <div><span class="catalog-step-number">02</span><h2 data-subcategory-heading>اختار النوع</h2></div>
+              <button type="button" class="catalog-back-button" data-step-back>رجوع</button>
+            </div>
+            <div class="catalog-sub-choices" data-subcategory-list></div>
+          </section>
         </div>
-
-        <div class="catalog-category-bar">
+        <div class="catalog-tools" hidden>
+          <label class="search-field"><input type="search" data-search placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج" autocomplete="off"></label>
+          <div class="tool-group"><label class="sort-field">ترتيب حسب<select data-sort aria-label="ترتيب المنتجات"><option value="default">الترتيب الافتراضي</option><option value="name-asc">الاسم: أ إلى ي</option></select></label></div>
+        </div>
+        <div class="catalog-category-bar" hidden>
           <div class="catalog-category-options" data-category-filter-list role="group" aria-label="تصفية حسب الفئة"></div>
-          <div class="catalog-category-actions">
-            <button class="catalog-action-button" type="button" data-show-favorites aria-pressed="false">
-              المفضلة <span data-favorite-count>0</span>
-            </button>
-            </div>
+          <div class="catalog-category-actions"><button class="catalog-action-button" type="button" data-show-favorites aria-pressed="false">المفضلة <span data-favorite-count>0</span></button></div>
         </div>
-
-        <div class="catalog-layout">
-          <aside class="filter-panel" aria-label="تصفية المنتجات">
+        <div class="catalog-layout" data-catalog-products hidden>
+          <aside class="filter-panel" aria-label="تصفية المنتجات" hidden>
             <div class="filter-heading"><h2>تصفية المنتجات</h2><span class="filter-symbol" aria-hidden="true">⌕</span></div>
             <div class="filter-block">
               <h3>نطاق السعر</h3>
