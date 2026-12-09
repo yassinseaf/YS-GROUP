@@ -296,8 +296,8 @@
       addButton.className = "add-button";
       addButton.type = "button";
       addButton.dataset.buyProduct = product.id;
-      addButton.setAttribute("aria-label", `عرض تفاصيل وشراء ${product.name}`);
-      addButton.textContent = "شراء";
+      addButton.setAttribute("aria-label", `عرض تفاصيل ${product.name}`);
+      addButton.textContent = "التفاصيل";
       footer.append(price, addButton);
       content.append(meta, title, description, footer);
       card.append(art, content);
@@ -680,10 +680,10 @@
     const dh=document.createElement("h3");dh.textContent="نبذة عن المنتج";const desc=document.createElement("p");desc.className="product-detail-description";desc.textContent=product.description||"لا يوجد وصف إضافي لهذا المنتج.";info.append(eyebrow,title,price,dh,desc);
     const facts=document.createElement("div");facts.className="product-detail-facts";const addFact=(label,value)=>{if(!value)return;const fact=document.createElement("div");fact.className="product-detail-fact";const strong=document.createElement("strong");strong.textContent=label;const span=document.createElement("span");span.textContent=value;fact.append(strong,span);facts.append(fact);};addFact("الموديل / رقم المنتج",product.model||"");addFact("التصنيف",category?category.name:"");if(facts.childElementCount)info.append(facts);
     if(product.specifications){const h=document.createElement("h3");h.textContent="المواصفات والتفاصيل";const p=document.createElement("p");p.className="product-detail-specs";p.textContent=product.specifications;info.append(h,p);}
-    const actions=document.createElement("div");actions.className="product-detail-actions";const buy=document.createElement("a");buy.className="product-detail-buy";buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="إرسال طلب الشراء عبر واتساب";
+    const actions=document.createElement("div");actions.className="product-detail-actions";const buy=document.createElement("a");buy.className="product-detail-buy";buy.target="_blank";buy.rel="noopener noreferrer";buy.textContent="استفسر عن المنتج عبر واتساب";
     const settings=siteData.settings||{},whatsapp=String(settings.orderWhatsapp||settings.phone||"").replace(/\D/g,"");
-    if(/^\d{8,15}$/.test(whatsapp)){const message=["مرحبًا، أرغب في إرسال طلب شراء من موقع YS GROUP.","",`اسم المنتج: ${product.name}`,`التصنيف: ${category?category.name:"غير محدد"}`,`الموديل: ${product.model||"غير محدد"}`,`السعر المعروض: ${product.price||"يرجى تأكيد السعر"}`,"","الوصف:",product.description||"غير متوفر","","المواصفات والتفاصيل:",product.specifications||"لم تُضف مواصفات إضافية","",`رابط المنتج: ${window.location.origin}${window.location.pathname}#product-${encodeURIComponent(product.id)}`].join("\n");buy.href=`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;}
-    else{buy.href="#";buy.setAttribute("aria-disabled","true");buy.addEventListener("click",e=>{e.preventDefault();showToast("رقم واتساب طلبات الشراء غير مضبوط في لوحة الإدارة.");});}
+    if(/^\d{8,15}$/.test(whatsapp)){const message=["مرحبًا، أود الاستفسار عن أحد منتجات YS GROUP.","",`اسم المنتج: ${product.name}`,`التصنيف: ${category?category.name:"غير محدد"}`,`الموديل: ${product.model||"غير محدد"}`,`السعر الظاهر بالكتالوج: ${product.price||"يرجى إرسال السعر"}`,"","الوصف:",product.description||"غير متوفر","","المواصفات والتفاصيل:",product.specifications||"لم تُضف مواصفات إضافية","",`رابط المنتج: ${window.location.origin}${window.location.pathname}#product-${encodeURIComponent(product.id)}`].join("\n");buy.href=`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;}
+    else{buy.href="#";buy.setAttribute("aria-disabled","true");buy.addEventListener("click",e=>{e.preventDefault();showToast("رقم واتساب الاستفسارات غير مضبوط في لوحة الإدارة.");});}
     actions.append(buy);info.append(actions);layout.append(gallery,info);detailContent.append(layout);detailOverlay.hidden=false;detailOverlay.setAttribute("aria-hidden","false");document.body.classList.add("product-detail-open");requestAnimationFrame(()=>detailOverlay.classList.add("is-open"));detailOverlay.querySelector("[data-detail-close]").focus();
   }
   productGrid.addEventListener("click",event=>{const favorite=event.target.closest("[data-favorite]"),buy=event.target.closest("[data-buy-product]");if(favorite){toggleFavorite(`product:${favorite.dataset.favorite}`);return;}if(buy)openProductDetails(buy.dataset.buyProduct);});
