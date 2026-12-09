@@ -396,7 +396,7 @@
 
   // Scroll reveal: progressive, subtle entrances with a safe fallback.
   const revealTargets = document.querySelectorAll(
-    ".section-heading, .category-card, .about-brand, .about-copy, .about-aside, .closing-inner, .catalog-hero-inner > div, .catalog-tools, .filter-panel, .results-heading, .product-card, .inquiry-panel"
+    ".section-heading, .category-card, .about-brand, .about-copy, .about-aside, .closing-inner, .catalog-hero-inner > div, .catalog-tools, .filter-panel, .results-heading, .product-card, .home-product-card, .home-benefit, .inquiry-panel"
   );
 
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
