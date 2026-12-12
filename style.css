@@ -133,13 +133,13 @@ footer{padding:10px 20px 22px;text-align:center;color:#8795a8;font-size:13px}
 .loader-divider{position:relative;z-index:2;width:min(300px,64vw);height:2px;margin:7px 0 10px;background:linear-gradient(90deg,transparent,#b9872d,#ffe6a0,#b9872d,transparent);transform-origin:center;animation:loaderLine 1.2s ease both}
 .machine-drawing{position:relative;z-index:2;width:min(78vw,440px);margin:0 auto;filter:drop-shadow(0 0 16px #d8aa4a25)}
 .machine-drawing svg{display:block;width:100%;overflow:visible}
-.machine-strokes{fill:none!important;stroke:#e9b43e!important;stroke-width:2.8;stroke-dasharray:1000;stroke-dashoffset:1000;animation:machineDraw 5.4s cubic-bezier(.45,.04,.25,1) .35s forwards}
+#machine-line{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:draw-machine 4.2s cubic-bezier(.45,0,.2,1) forwards}
 
 .loader-caption{position:relative;z-index:2;margin-top:4px;color:#e7d6b0;font-family:'Cairo',sans-serif;font-weight:800;font-size:clamp(15px,3.4vw,20px);letter-spacing:.2px;animation:loaderRise .9s .25s both}
 .loader-progress{position:relative;z-index:2;width:min(220px,52vw);height:3px;margin-top:22px;border-radius:9px;background:#ffffff20;overflow:hidden}
 .loader-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a87519,#ffe6a0,#d39b2c);box-shadow:0 0 12px #e9b43e;animation:loaderProgress 2s ease-in-out infinite}
 .loader-status{position:relative;z-index:2;margin-top:9px;color:#9eacbd;font:500 12px 'Cairo',sans-serif;letter-spacing:.4px}
-@keyframes machineDraw{to{stroke-dashoffset:0}}
+@keyframes draw-machine{to{stroke-dashoffset:0}}}
 @keyframes loaderProgress{0%{transform:translateX(260%)}100%{transform:translateX(-290%)}}
 @keyframes loaderPulse{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.08);opacity:1}}
 @keyframes loaderOrbit{to{transform:rotate(360deg)}}
@@ -147,4 +147,4 @@ footer{padding:10px 20px 22px;text-align:center;color:#8795a8;font-size:13px}
 @keyframes loaderLine{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 @keyframes loaderLights{to{opacity:1}}
 @media(max-width:600px){.machine-drawing{width:min(88vw,370px)}.site-loader:before{width:94vw}.site-loader:after{width:72vw}}
-@media(prefers-reduced-motion:reduce){.site-loader:before,.site-loader:after,.loader-glow,.loader-brand,.loader-divider,.machine-strokes,.loader-progress span,.loader-caption{animation:none!important}.machine-strokes{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.site-loader:before,.site-loader:after,.loader-glow,.loader-brand,.loader-divider,#machine-line,.loader-progress span,.loader-caption{animation:none!important}#machine-line{animation:none;stroke-dashoffset:0}}
