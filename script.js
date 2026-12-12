@@ -2,10 +2,34 @@ document.addEventListener('DOMContentLoaded',function(){
  const loader=document.getElementById('siteLoader');
  if(loader){
   let hidden=false;
-  const hide=()=>{if(hidden)return;hidden=true;loader.classList.add('is-hidden');setTimeout(()=>loader.remove(),850);};
-  // Keep the intro visible until the single continuous machine-drawing animation has finished.
+  const root=document.documentElement;
+  root.classList.add('is-loading');
+
+  // Block scrolling and keyboard navigation until the intro is complete.
+  const blockScrollKeys=e=>{
+   if(['Tab',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(e.key)){
+    e.preventDefault();
+    e.stopPropagation();
+   }
+  };
+  const blockTouch=e=>e.preventDefault();
+  window.addEventListener('keydown',blockScrollKeys,true);
+  window.addEventListener('wheel',blockTouch,{passive:false,capture:true});
+  window.addEventListener('touchmove',blockTouch,{passive:false,capture:true});
+
+  const hide=()=>{
+   if(hidden)return;
+   hidden=true;
+   root.classList.remove('is-loading');
+   window.removeEventListener('keydown',blockScrollKeys,true);
+   window.removeEventListener('wheel',blockTouch,true);
+   window.removeEventListener('touchmove',blockTouch,true);
+   loader.classList.add('is-hidden');
+   setTimeout(()=>loader.remove(),850);
+  };
+
+  // Hide only after the machine drawing has completed; keep a fallback for blocked animations.
   setTimeout(hide,6500);
-  // Safety fallback in case a browser blocks CSS animation events.
   setTimeout(hide,8000);
  }
  const searchForm=document.getElementById('searchForm');
