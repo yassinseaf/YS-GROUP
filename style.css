@@ -120,3 +120,32 @@ footer{padding:10px 20px 22px;text-align:center;color:#8795a8;font-size:13px}
 }
 @media(max-width:390px){.brand-copy strong{font-size:14px}.brand-copy span{font-size:10px}.brand img{width:62px;height:50px}.hero-copy{margin-top:12px}.wordmark{font-size:42px}.slogan{font-size:clamp(17px,4.8vw,20px);line-height:1.38}.lead{font-size:14px}.product-card{height:164px}.product-card img{height:136px}.product-info{padding-right:10px}.product-info h3{font-size:17px}.product-info p{font-size:12px}.product-link{min-width:112px;font-size:12px}.person-area{height:300px}}
 @media(prefers-reduced-motion:reduce){.person-area:before,.person-area:after,.person,.person-area .orbit,.person-area .spark{animation:none}}
+
+/* YS GROUP premium machine-draw intro */
+.site-loader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#142943 0%,#0a1a2c 48%,#040b14 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease}
+.site-loader:before,.site-loader:after{content:"";position:absolute;pointer-events:none;border:1px solid #d7aa4a24;border-radius:50%;width:min(76vw,760px);aspect-ratio:1;animation:loaderOrbit 9s linear infinite}
+.site-loader:after{width:min(58vw,560px);border-color:#ffffff16;animation-direction:reverse;animation-duration:14s}
+.site-loader.is-hidden{opacity:0;visibility:hidden}
+.loader-glow{position:absolute;width:min(65vw,580px);height:min(65vw,580px);border-radius:50%;background:radial-gradient(circle,#dcae4a22 0,transparent 68%);filter:blur(12px);animation:loaderPulse 3.2s ease-in-out infinite}
+.loader-brand{position:relative;z-index:2;display:flex;align-items:baseline;gap:14px;direction:ltr;font-family:'Montserrat',sans-serif;font-size:clamp(46px,8vw,76px);font-style:italic;font-weight:900;letter-spacing:-3px;text-shadow:0 8px 28px #0008;animation:loaderRise .8s ease both}
+.loader-ys{background:linear-gradient(#fff0ad,#efb72e 58%,#a96c0a);background-clip:text;color:transparent}
+.loader-group{background:linear-gradient(#fff,#b9c8d7);background-clip:text;color:transparent}
+.loader-divider{position:relative;z-index:2;width:min(300px,64vw);height:2px;margin:7px 0 10px;background:linear-gradient(90deg,transparent,#b9872d,#ffe6a0,#b9872d,transparent);transform-origin:center;animation:loaderLine 1.2s ease both}
+.machine-drawing{position:relative;z-index:2;width:min(78vw,440px);margin:0 auto;filter:drop-shadow(0 0 16px #d8aa4a25)}
+.machine-drawing svg{display:block;width:100%;overflow:visible}
+.machine-strokes path{stroke-dasharray:900;stroke-dashoffset:900;animation:machineDraw 3.1s cubic-bezier(.52,.02,.35,1) forwards}
+.machine-strokes path:nth-child(2){animation-delay:.12s}.machine-strokes path:nth-child(3){animation-delay:.2s}.machine-strokes path:nth-child(4){animation-delay:.28s}.machine-strokes path:nth-child(5){animation-delay:.35s}.machine-strokes path:nth-child(6){animation-delay:.45s}.machine-strokes path:nth-child(7){animation-delay:.55s}.machine-strokes path:nth-child(8){animation-delay:.65s}.machine-strokes path:nth-child(9){animation-delay:.75s}.machine-strokes path:nth-child(10){animation-delay:.85s}.machine-strokes path:nth-child(11){animation-delay:.95s}.machine-strokes path:nth-child(12){animation-delay:1.05s}.machine-strokes path:nth-child(13){animation-delay:1.15s}.machine-strokes path:nth-child(14){animation-delay:1.25s}.machine-strokes path:nth-child(15){animation-delay:1.35s}
+.machine-lights{opacity:0;animation:loaderLights .7s ease 2s forwards}
+.loader-caption{position:relative;z-index:2;margin-top:4px;color:#e7d6b0;font-family:'Cairo',sans-serif;font-weight:800;font-size:clamp(15px,3.4vw,20px);letter-spacing:.2px;animation:loaderRise .9s .25s both}
+.loader-progress{position:relative;z-index:2;width:min(220px,52vw);height:3px;margin-top:22px;border-radius:9px;background:#ffffff20;overflow:hidden}
+.loader-progress span{display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a87519,#ffe6a0,#d39b2c);box-shadow:0 0 12px #e9b43e;animation:loaderProgress 2s ease-in-out infinite}
+.loader-status{position:relative;z-index:2;margin-top:9px;color:#9eacbd;font:500 12px 'Cairo',sans-serif;letter-spacing:.4px}
+@keyframes machineDraw{to{stroke-dashoffset:0}}
+@keyframes loaderProgress{0%{transform:translateX(260%)}100%{transform:translateX(-290%)}}
+@keyframes loaderPulse{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.08);opacity:1}}
+@keyframes loaderOrbit{to{transform:rotate(360deg)}}
+@keyframes loaderRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes loaderLine{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes loaderLights{to{opacity:1}}
+@media(max-width:600px){.machine-drawing{width:min(88vw,370px)}.site-loader:before{width:94vw}.site-loader:after{width:72vw}}
+@media(prefers-reduced-motion:reduce){.site-loader:before,.site-loader:after,.loader-glow,.loader-brand,.loader-divider,.machine-strokes path,.machine-lights,.loader-progress span,.loader-caption{animation:none!important}.machine-strokes path{stroke-dashoffset:0}}
