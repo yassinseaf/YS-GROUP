@@ -29,8 +29,8 @@ document.addEventListener('DOMContentLoaded',function(){
   };
 
   // Hide only after the machine drawing has completed; keep a fallback for blocked animations.
-  setTimeout(hide,6500);
-  setTimeout(hide,8000);
+  setTimeout(hide,7500);
+  setTimeout(hide,9000);
  }
  const searchForm=document.getElementById('searchForm');
  if(searchForm)searchForm.addEventListener('submit',function(e){
