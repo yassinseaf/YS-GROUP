@@ -148,3 +148,19 @@ footer{padding:10px 20px 22px;text-align:center;color:#8795a8;font-size:13px}
 @keyframes loaderLights{to{opacity:1}}
 @media(max-width:600px){.machine-drawing{width:min(88vw,370px)}.site-loader:before{width:94vw}.site-loader:after{width:72vw}}
 @media(prefers-reduced-motion:reduce){.site-loader:before,.site-loader:after,.loader-glow,.loader-brand,.loader-divider,#machine-line,.loader-progress span,.loader-caption{animation:none!important}#machine-line{animation:none;stroke-dashoffset:0}}
+
+
+/* Lock the whole page while the machine intro is playing */
+html.is-loading,
+html.is-loading body{
+  height:100%;
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
+html.is-loading body{
+  position:fixed;
+  inset:0;
+  width:100%;
+  touch-action:none;
+}
+.site-loader{touch-action:none;overscroll-behavior:none}
