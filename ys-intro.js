@@ -34,7 +34,7 @@
    scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,0,13);
    renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;stage.appendChild(renderer.domElement);
    scene.add(new THREE.AmbientLight(0xffffff,2));const key=new THREE.DirectionalLight(0xffd27a,3.2);key.position.set(-4,6,8);scene.add(key);const rim=new THREE.PointLight(0x7eb7dc,2.2,30);rim.position.set(5,-1,5);scene.add(rim);
-   const tex=await new THREE.TextureLoader().loadAsync('ys-logo.webp');tex.colorSpace=THREE.SRGBColorSpace;const w=7.2,h=w*tex.image.height/tex.image.width;logo=new THREE.Group();const geo=new THREE.PlaneGeometry(w,h);
+   const tex=await new THREE.TextureLoader().loadAsync('logo.png');tex.colorSpace=THREE.SRGBColorSpace;const w=7.2,h=w*tex.image.height/tex.image.width;logo=new THREE.Group();const geo=new THREE.PlaneGeometry(w,h);
    for(let i=8;i>=1;i--){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.02,color:0x72520e,roughness:.42,metalness:.58,side:THREE.DoubleSide}));m.position.set(0,-i*.014,-i*.035);logo.add(m);}
    const face=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.02,roughness:.24,metalness:.22,side:THREE.DoubleSide}));face.position.z=.015;logo.add(face);
    logo.position.set(0,6,0);logo.rotation.set(-.32,.08,-.07);scene.add(logo);fallback.style.display='none';
